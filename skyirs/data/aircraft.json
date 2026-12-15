@@ -1,0 +1,9 @@
+[
+  {"id":"spitfire","name":"Spitfire","era":"eski","year":1938,"country":"Birleşik Krallık","speed":3,"hp":100,"weapon":"twin","sprite":"p_spitfire","desc_tr":"Çevik ve dengeli. Çift namlu ile güvenilir ateş gücü."},
+  {"id":"p51","name":"P-51 Mustang","era":"eski","year":1940,"country":"ABD","speed":4,"hp":90,"weapon":"spread","sprite":"p_p51","desc_tr":"Hızlı av uçağı. Yelpaze atışı kalabalıkları temizler ama hasarı düşüktür."},
+  {"id":"f86","name":"F-86 Sabre","era":"eski","year":1947,"country":"ABD","speed":3,"hp":120,"weapon":"missile","sprite":"p_f86","desc_tr":"Sağlam gövdeli ilk jet. Yavaş ama ağır vuran füzeler taşır."},
+  {"id":"f16","name":"F-16 Fighting Falcon","era":"gunumuz","year":1978,"country":"ABD","speed":5,"hp":80,"weapon":"laser","sprite":"p_f16","desc_tr":"En hızlı ama en kırılgan uçak. Hızlı lazer ateşi, ustalık ister."},
+  {"id":"f35","name":"F-35 Lightning II","era":"gunumuz","year":2006,"country":"ABD","speed":3,"hp":140,"weapon":"missile","sprite":"p_f35","desc_tr":"En dayanıklı uçak. Yavaş hareket eder, füzeleriyle tahammül avantajı sağlar."},
+  {"id":"rafale","name":"Rafale","era":"gunumuz","year":2001,"country":"Fransa","speed":4,"hp":110,"weapon":"spread","sprite":"p_rafale","desc_tr":"Çok rollü, dengeli. Geniş yelpaze atışla hem hızlı hem sağlam."},
+  {"id":"typhoon","name":"Eurofighter Typhoon","era":"gunumuz","year":2003,"country":"Avrupa Ortak","speed":4,"hp":100,"weapon":"twin","sprite":"p_typhoon","desc_tr":"Güçlü motorlu önleyici. Çift namlu ile istikrarlı hasar verir."}
+]

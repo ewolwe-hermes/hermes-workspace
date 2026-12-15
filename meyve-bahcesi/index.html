@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Meyve Bahçesi</title>
+<style>html,body{margin:0;height:100%;background:#87ceeb;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+const W=1920,H=1080,cv=document.getElementById('c'),ctx=cv.getContext('2d');
+cv.width=W;cv.height=H;
+const CHARS=['🐱','🐶','🦊','🐼','🦄','🐸'],FOODS=['🍎','🍌','🍓','🍇','🍉','🍊','🍒','⭐'],BALLS=['🎈'];
+let started=false,count=0,ci=0,items=[],parts=[],msgT=0,msg='',t0=0;
+const p={x:W/2,y:H*0.7,vx:0,vy:0,dash:0,face:1};
+const keys={};let touch=null,lastBtn={};
+addEventListener('keydown',e=>{keys[e.code]=1;if(!started)start();if(e.code=='KeyC')ci=(ci+1)%CHARS.length;});
+addEventListener('keyup',e=>keys[e.code]=0);
+function pt(e){const r=cv.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)/r.width*W,y:(t.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{if(!started)start();touch=pt(e)});
+cv.addEventListener('pointermove',e=>{if(touch)touch=pt(e)});
+addEventListener('pointerup',()=>touch=null);
+let ac;function snd(f,d=.15,type='sine',v=.2){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function say(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='tr-TR';u.rate=.9;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+function start(){started=true;t0=performance.now();snd(523);say('Hadi başlayalım!')}
+function burst(x,y,n,emo){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()-.5)*14,vy:(Math.random()-.9)*14,l:1,e:emo||['✨','⭐','🎉','💖'][i%4]})}
+function spawn(){const b=Math.random()<.25;items.push({e:b?'🎈':FOODS[Math.random()*FOODS.length|0],x:100+Math.random()*(W-200),y:b?H+80:-80,vy:(b?-1:1)*(1.2+Math.random()*1.5),ph:Math.random()*6,s:90+Math.random()*30})}
+function input(){let ax=0,ay=0,a=false;
+ if(keys.ArrowLeft||keys.KeyA)ax-=1;if(keys.ArrowRight||keys.KeyD)ax+=1;if(keys.ArrowUp||keys.KeyW)ay-=1;if(keys.ArrowDown||keys.KeyS)ay+=1;if(keys.Space)a=true;
+ const gps=navigator.getGamepads?navigator.getGamepads():[];
+ for(const g of gps){if(!g)continue;
+  if(Math.abs(g.axes[0])>.2)ax+=g.axes[0];if(Math.abs(g.axes[1])>.2)ay+=g.axes[1];
+  if(g.buttons[14]?.pressed)ax-=1;if(g.buttons[15]?.pressed)ax+=1;if(g.buttons[12]?.pressed)ay-=1;if(g.buttons[13]?.pressed)ay+=1;
+  g.buttons.forEach((b,i)=>{if(b.pressed&&!lastBtn[i]){if(!started)start();if(i==2||i==3){ci=(ci+1)%CHARS.length;snd(660,.2,'triangle')}}lastBtn[i]=b.pressed});
+  if(g.buttons[0]?.pressed)a=true;}
+ if(touch){const dx=touch.x-p.x,dy=touch.y-p.y,d=Math.hypot(dx,dy);if(d>30){ax=dx/d;ay=dy/d}}
+ return{ax,ay,a}}
+function update(){const i=input(),m=Math.hypot(i.ax,i.ay)||1,k=Math.min(1,m);
+ const sp=(i.a?14:8)*(i.a?1:1);
+ if(i.a&&p.dash<=0){snd(880,.1,'square',.08);burst(p.x,p.y+40,4,'💨')}p.dash=i.a?1:0;
+ p.vx+=((i.ax/m*k*sp)-p.vx)*.2;p.vy+=((i.ay/m*k*sp)-p.vy)*.2;
+ p.x=Math.max(60,Math.min(W-60,p.x+p.vx));p.y=Math.max(60,Math.min(H-60,p.y+p.vy));if(Math.abs(p.vx)>1)p.face=p.vx>0?1:-1;
+ if(Math.random()<.025&&items.length<14)spawn();
+ for(const it of items){it.y+=it.vy;it.x+=Math.sin(performance.now()/600+it.ph)*1.2;
+  if(Math.hypot(it.x-p.x,it.y-p.y)<it.s*.8){it.dead=1;count++;burst(it.x,it.y,8);snd(500+(count%10)*60,.2,'triangle');
+   say(String(count));msg=count%10==0?'AFERİN! 🎉':'';msgT=count%10==0?120:0;
+   if(count%10==0){burst(W/2,H/2,60);[523,659,784,1047].forEach((f,j)=>setTimeout(()=>snd(f,.3),j*120));setTimeout(()=>say('Aferin! '+count+' tane!'),400)}}
+  if(it.y<-150||it.y>H+150)it.dead=1}
+ items=items.filter(i=>!i.dead);
+ for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=.4;q.l-=.015}parts=parts.filter(q=>q.l>0);if(msgT>0)msgT--}
+function em(e,x,y,s,flip){ctx.save();ctx.translate(x,y);if(flip)ctx.scale(-1,1);ctx.font=s+'px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e,0,0);ctx.restore()}
+function draw(){const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#7ad0ff');g.addColorStop(.75,'#c8f0ff');g.addColorStop(.75,'#7ed957');g.addColorStop(1,'#4caf50');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ em('☀️',W-140,120,130);em('☁️',300+Math.sin(performance.now()/3000)*60,140,160);em('🌳',160,H*.75,220);em('🌳',W-200,H*.76,240);
+ ctx.textAlign='center';
+ if(!started){ctx.fillStyle='#fff';ctx.strokeStyle='#e65100';ctx.lineWidth=14;ctx.font='bold 150px sans-serif';ctx.strokeText('Meyve Bahçesi',W/2,300);ctx.fillText('Meyve Bahçesi',W/2,300);
+  em(CHARS[ci],W/2,560,280);ctx.font='bold 80px sans-serif';ctx.strokeText('A tuşuna bas!',W/2,860);ctx.fillText('A tuşuna bas!',W/2,860);return}
+ for(const it of items)em(it.e,it.x,it.y,it.s);
+ em(CHARS[ci],p.x,p.y,130,p.face<0);
+ for(const q of parts){ctx.globalAlpha=Math.max(0,q.l);em(q.e,q.x,q.y,50);ctx.globalAlpha=1}
+ ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.roundRect(30,30,260,120,40);ctx.fill();
+ ctx.fillStyle='#e65100';ctx.font='bold 90px sans-serif';ctx.fillText('⭐ '+count,160,115);
+ if(msgT>0){ctx.fillStyle='#fff';ctx.strokeStyle='#d81b60';ctx.lineWidth=16;ctx.font='bold 220px sans-serif';ctx.strokeText(msg,W/2,H/2);ctx.fillText(msg,W/2,H/2)}}
+(function loop(){if(started)update();draw();requestAnimationFrame(loop)})();
+</script></body></html>

@@ -1,0 +1,6 @@
+*.log
+skyirs/tests/last_run.log
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store

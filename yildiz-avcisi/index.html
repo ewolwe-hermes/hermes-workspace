@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Yıldız Avcısı</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}canvas{display:block;width:100vw;height:100vh;object-fit:contain;touch-action:none;image-rendering:pixelated}</style>
+</head><body><canvas id="c"></canvas>
+<script>
+// ===== Yıldız Avcısı — Commodore 64 tarzı, 5 yaş için kolay joystick oyunu =====
+// Şekiller sprites.json'dan gelir (tools/build.py ile buraya gömülür).
+const SPRITES = {
+ "ship": [
+  "................",
+  "........3333....",
+  ".......311113...",
+  "..88..FFFFFFFF..",
+  ".8778FFFFFFFFF2.",
+  "8777FFFFFFFFFF22",
+  ".8778FFFFFFFFF2.",
+  "..88..CCCCCCCC..",
+  "................"
+ ],
+ "star": [
+  "......8......",
+  ".....878.....",
+  ".....777.....",
+  "8877777777788",
+  ".87777177778.",
+  "..877777778..",
+  "...8777778...",
+  "...8777778...",
+  "..8777.7778..",
+  ".877.....778.",
+  ".88.......88."
+ ],
+ "alien": [
+  "...5........5...",
+  "...D........D...",
+  "....DDDDDDDD....",
+  "..DDDDDDDDDDDD..",
+  ".DDDDDDDDDDDDDD.",
+  ".DD1111DD1111DD.",
+  ".DD1101DD1011DD.",
+  ".DDDDDDDDDDDDDD.",
+  ".DDD2DDDDDD2DDD.",
+  "..DDD222222DDD..",
+  "..55DD....DD55.."
+ ],
+ "bubble": [
+  ".EEEE.",
+  "E1...E",
+  "E....E",
+  "E....E",
+  "E...3E",
+  ".EEEE."
+ ]
+};
+const PAL = ["#000000", "#ffffff", "#a14d43", "#6abfc7", "#a157a4", "#5cac5f", "#4040df", "#bfce89", "#a1683c", "#6c5015", "#cb7e75", "#626262", "#898989", "#9ae29b", "#7c7cff", "#adadad"];
+const SW=320,SH=200,SC=5,OX=160,OY=40;           // C64 çözünürlüğü 320x200, 5x büyütme
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');cv.width=1920;cv.height=1080;
+const scr=document.createElement('canvas');scr.width=SW;scr.height=SH;const g=scr.getContext('2d');
+const spr={};
+for(const k in SPRITES){const rows=SPRITES[k],c=document.createElement('canvas');c.width=rows[0].length;c.height=rows.length;
+  const x=c.getContext('2d');rows.forEach((r,y)=>[...r].forEach((ch,i)=>{if(ch!='.'){x.fillStyle=PAL[parseInt(ch,16)];x.fillRect(i,y,1,1)}}));spr[k]=c}
+const BG=[6,0,4,5,11,9], BORDER=[14,6,10,13,12,8];
+let state='title',count=0,level=1,tick=0,items=[],shots=[],parts=[],bgStars=[],lvT=0,flashT=0,cool=0,musicOn=true,lastBtn={};
+const ship={x:60,y:100,vx:0,vy:0};
+const keys={};let touch=null;
+for(let i=0;i<50;i++)bgStars.push({x:Math.random()*SW,y:Math.random()*SH,s:.15+Math.random()*.6});
+// ---- ses (SID tarzı) ----
+let ac;function A(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state=='suspended')ac.resume()}catch(e){}return ac}
+function beep(f,d=.12,type='square',v=.06,when=0){const a=A();if(!a)return;const o=a.createOscillator(),gn=a.createGain(),t=a.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0005,t+d);o.connect(gn);gn.connect(a.destination);o.start(t);o.stop(t+d)}
+function say(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='tr-TR';u.rate=.9;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
+const MEL=[392,0,494,0,587,0,494,0,523,0,659,0,784,0,659,0,440,0,523,0,659,0,523,0,392,0,494,0,587,494,392,0],BASS=[196,262,220,196];
+let step=0;setInterval(()=>{if(!musicOn||state!='play')return;const n=MEL[step%32];if(n)beep(n,.14,'square',.025);if(step%8==0)beep(BASS[(step/8|0)%4],.5,'triangle',.07);step++},150);
+function rumble(ms=80,m=.4){try{for(const p of navigator.getGamepads())if(p&&p.vibrationActuator)p.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:m,weakMagnitude:m})}catch(e){}}
+// ---- girdi ----
+function begin(){if(state=='title'){state='play';A();beep(523,.1);beep(784,.2,'square',.06,.1);say('Hadi yıldızları toplayalım!')}else if(state=='pause')state='play'}
+addEventListener('keydown',e=>{keys[e.code]=1;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+  if(e.code=='KeyP'||e.code=='Escape'){if(state=='play')state='pause';else if(state=='pause')state='play'}else if(e.code=='KeyM')musicOn=!musicOn;else begin()});
+addEventListener('keyup',e=>keys[e.code]=0);
+function pt(e){const r=cv.getBoundingClientRect(),s=Math.min(r.width/1920,r.height/1080),ox=(r.width-1920*s)/2,oy=(r.height-1080*s)/2;return{x:((e.clientX-r.left-ox)/s-OX)/SC,y:((e.clientY-r.top-oy)/s-OY)/SC}}
+cv.addEventListener('pointerdown',e=>{begin();touch=pt(e)});cv.addEventListener('pointermove',e=>{if(touch)touch=pt(e)});addEventListener('pointerup',()=>touch=null);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state=='play')state='pause';try{speechSynthesis.cancel()}catch(e){}}});
+function input(){let ax=0,ay=0,fire=false;
+  if(keys.ArrowLeft||keys.KeyA)ax--;if(keys.ArrowRight||keys.KeyD)ax++;if(keys.ArrowUp||keys.KeyW)ay--;if(keys.ArrowDown||keys.KeyS)ay++;if(keys.Space||keys.KeyZ||keys.Enter)fire=true;
+  const gps=navigator.getGamepads?navigator.getGamepads():[];
+  for(const p of gps){if(!p)continue;if(Math.abs(p.axes[0])>.2)ax+=p.axes[0];if(Math.abs(p.axes[1])>.2)ay+=p.axes[1];
+    if(p.buttons[14]?.pressed)ax--;if(p.buttons[15]?.pressed)ax++;if(p.buttons[12]?.pressed)ay--;if(p.buttons[13]?.pressed)ay++;
+    p.buttons.forEach((b,i)=>{const dn=b.pressed&&!lastBtn[i];lastBtn[i]=b.pressed;
+      if(dn){if(i==9){if(state=='play')state='pause';else begin()}else if(i==8)musicOn=!musicOn;else begin()}
+      if(b.pressed&&[0,1,2,3,5,7].includes(i))fire=true});}
+  if(touch){const dx=touch.x-ship.x,dy=touch.y-ship.y,d=Math.hypot(dx,dy);if(d>3){ax=dx/d;ay=dy/d}fire=true}
+  const m=Math.hypot(ax,ay);if(m>1){ax/=m;ay/=m}return{ax,ay,fire}}
+// ---- oyun ----
+const sp=()=>Math.min(1.6,1+.08*(level-1));
+function sparkle(x,y,n,cols=[1,7,10,3]){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=.5+Math.random()*1.8;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:30+Math.random()*20,c:cols[i%cols.length]})}}
+function spawn(kind){const k=kind=='star';items.push({k:kind,x:SW+12,y:20+Math.random()*(SH-40),vx:-(k?.55+Math.random()*.45:.3+Math.random()*.2)*sp(),ph:Math.random()*6.28,y0:0})}
+function collect(n,x,y){count+=n;sparkle(x,y,14);beep(660+(count%10)*55,.12,'square',.08);beep(990+(count%10)*55,.15,'triangle',.06,.06);rumble();say(String(count));
+  const nl=1+Math.floor(count/10);if(nl>level){level=nl;lvT=150;flashT=90;[523,659,784,1047,1319].forEach((f,j)=>beep(f,.25,'square',.07,j*.1));setTimeout(()=>say('Aferin! Seviye '+level),500);sparkle(SW/2,SH/2,60)}}
+function update(){tick++;const i=input();
+  ship.vx+=(i.ax*2.4-ship.vx)*.18;ship.vy+=(i.ay*2.4-ship.vy)*.18;
+  ship.x=Math.max(10,Math.min(SW-10,ship.x+ship.vx));ship.y=Math.max(10,Math.min(SH-8,ship.y+ship.vy));
+  if(cool>0)cool--;if(i.fire&&cool==0){cool=18;shots.push({x:ship.x+10,y:ship.y});beep(1200,.05,'square',.04)}
+  const ns=items.filter(t=>t.k=='star').length,na=items.filter(t=>t.k=='alien').length;
+  if(ns<4+Math.min(3,level>>1)&&Math.random()<.03)spawn('star');if(na<Math.min(3,1+(level>>1))&&Math.random()<.012)spawn('alien');
+  for(const t of items){t.x+=t.vx;t.ph+=.04;t.y+=Math.sin(t.ph)*(t.k=='alien'?.5:.25);t.y=Math.max(12,Math.min(SH-12,t.y));
+    const d=Math.hypot(t.x-ship.x,t.y-ship.y);
+    if(t.k=='star'&&d<13){t.dead=1;collect(1,t.x,t.y)}
+    else if(t.k=='alien'&&d<15){const dx=(ship.x-t.x)/(d||1),dy=(ship.y-t.y)/(d||1);ship.vx+=dx*2.5;ship.vy+=dy*2.5;if(tick%20==0)beep(200,.1,'triangle',.08)}   // sadece nazikçe iter, zarar yok
+    if(t.x<-16)t.dead=1}
+  for(const s of shots){s.x+=3.5;for(const t of items)if(t.k=='alien'&&!t.dead&&Math.hypot(t.x-s.x,t.y-s.y)<11){t.dead=1;s.dead=1;sparkle(t.x,t.y,16,[13,5,1]);beep(300,.2,'triangle',.1);beep(500,.2,'square',.06,.05);collect(1,t.x,t.y)}
+    if(s.x>SW+8)s.dead=1}
+  items=items.filter(t=>!t.dead);shots=shots.filter(s=>!s.dead);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.l--}parts=parts.filter(p=>p.l>0);
+  for(const b of bgStars){b.x-=b.s*sp();if(b.x<0)b.x=SW}
+  if(lvT>0)lvT--;if(flashT>0)flashT--}
+function spr_(n,x,y,flip){const s=spr[n];g.drawImage(s,Math.round(x-s.width/2),Math.round(y-s.height/2))}
+function txt(t,x,y,size,fill,stroke){ctx.font='bold '+size+'px "Courier New",monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=size/6;ctx.strokeStyle=stroke||'#000';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=fill||'#fff';ctx.fillText(t,x,y)}
+function draw(){const bi=(level-1)%BG.length;
+  g.fillStyle=PAL[BG[bi]];g.fillRect(0,0,SW,SH);
+  for(const b of bgStars){g.fillStyle=b.s>.5?PAL[1]:(b.s>.3?PAL[15]:PAL[12]);g.fillRect(b.x|0,b.y|0,b.s>.5?2:1,1)}
+  if(state=='title'){g.drawImage(spr.ship,SW/2-8,60+Math.sin(tick/20)*4);g.drawImage(spr.star,40,110);g.drawImage(spr.alien,260,100);g.drawImage(spr.star,200,40)}
+  else{for(const t of items){spr_(t.k,t.x,t.y+(t.k=='star'?Math.sin(t.ph*2)*1.5:0))}
+    for(const s of shots)spr_('bubble',s.x,s.y);
+    if(Math.random()<.9){g.fillStyle=PAL[Math.random()<.5?7:8];g.fillRect(ship.x-13-Math.random()*3|0,ship.y|0,3,2)}
+    spr_('ship',ship.x,ship.y);
+    for(const p of parts){g.fillStyle=PAL[p.c];g.fillRect(p.x|0,p.y|0,2,2)}}
+  ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle=PAL[flashT>0?[2,3,4,5,7,10,13,14][(tick>>2)%8]:BORDER[bi]];ctx.fillRect(0,0,1920,1080);
+  ctx.drawImage(scr,OX,OY,SW*SC,SH*SC);
+  if(state=='title'){txt('YILDIZ AVCISI',960,230,120,PAL[7],PAL[2]);txt('* * *  A TUŞUNA BAS  * * *',960,860,56,'#fff',PAL[6]);txt('Sol çubuk: git   A: balon at',960,950,36,PAL[15],PAL[0])}
+  else{txt('★ '+count,330,95,64,PAL[7],PAL[0]);txt('SEVİYE '+level,1600,95,48,'#fff',PAL[0]);
+    if(lvT>0)txt('AFERİN! SEVİYE '+level,960,540,110,PAL[7],PAL[2]);
+    if(state=='pause')txt('DURAKLADI',960,540,120,'#fff',PAL[0])}}
+let last=performance.now(),acc=0;
+function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=16.667){if(state=='play')update();else tick++;acc-=16.667}draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+</script></body></html>
