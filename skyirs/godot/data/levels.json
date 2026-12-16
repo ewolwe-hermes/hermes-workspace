@@ -1,0 +1,980 @@
+[
+ {
+  "id": "l1",
+  "name_tr": "Yeşil Vadi",
+  "tile": "tile_grass",
+  "scrollSpeed": 1,
+  "hpScale": 0.6,
+  "fireScale": 0.5,
+  "boss": "boss1",
+  "waves": [
+   {
+    "t": 120,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 3,
+    "gap": 30,
+    "movement": "straight"
+   },
+   {
+    "t": 420,
+    "type": "e_prop",
+    "x": 0.25,
+    "count": 4,
+    "gap": 30,
+    "movement": "sine"
+   },
+   {
+    "t": 720,
+    "type": "g_tank",
+    "x": 0.3,
+    "count": 1,
+    "gap": 0,
+    "movement": "straight"
+   },
+   {
+    "t": 780,
+    "type": "e_prop",
+    "x": 0.75,
+    "count": 4,
+    "gap": 30,
+    "movement": "sine"
+   },
+   {
+    "t": 1080,
+    "type": "g_tank",
+    "x": 0.7,
+    "count": 2,
+    "gap": 90,
+    "movement": "straight"
+   },
+   {
+    "t": 1300,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 5,
+    "gap": 24,
+    "movement": "dive"
+   },
+   {
+    "t": 1700,
+    "type": "e_prop",
+    "x": 0.2,
+    "count": 4,
+    "gap": 30,
+    "movement": "straight"
+   },
+   {
+    "t": 1760,
+    "type": "e_prop",
+    "x": 0.8,
+    "count": 4,
+    "gap": 30,
+    "movement": "straight"
+   },
+   {
+    "t": 2100,
+    "type": "g_tank",
+    "x": 0.5,
+    "count": 3,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 2500,
+    "type": "e_prop",
+    "x": 0.4,
+    "count": 6,
+    "gap": 24,
+    "movement": "sine"
+   },
+   {
+    "t": 2900,
+    "type": "g_tank",
+    "x": 0.2,
+    "count": 2,
+    "gap": 100,
+    "movement": "straight"
+   },
+   {
+    "t": 3000,
+    "type": "e_prop",
+    "x": 0.6,
+    "count": 5,
+    "gap": 28,
+    "movement": "dive"
+   },
+   {
+    "t": 3500,
+    "type": "e_prop",
+    "x": 0.3,
+    "count": 6,
+    "gap": 24,
+    "movement": "sine"
+   },
+   {
+    "t": 3900,
+    "type": "g_tank",
+    "x": 0.8,
+    "count": 3,
+    "gap": 70,
+    "movement": "straight"
+   },
+   {
+    "t": 4300,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 6,
+    "gap": 20,
+    "movement": "dive"
+   },
+   {
+    "t": 4700,
+    "type": "e_prop",
+    "x": 0.15,
+    "count": 5,
+    "gap": 26,
+    "movement": "sine"
+   },
+   {
+    "t": 4760,
+    "type": "e_prop",
+    "x": 0.85,
+    "count": 5,
+    "gap": 26,
+    "movement": "sine"
+   },
+   {
+    "t": 5100,
+    "type": "g_tank",
+    "x": 0.5,
+    "count": 3,
+    "gap": 60,
+    "movement": "straight"
+   }
+  ]
+ },
+ {
+  "id": "l2",
+  "name_tr": "Kızıl Çöl",
+  "tile": "tile_sand",
+  "scrollSpeed": 1.1,
+  "hpScale": 0.8,
+  "fireScale": 0.7,
+  "boss": "boss2",
+  "waves": [
+   {
+    "t": 120,
+    "type": "e_prop",
+    "x": 0.3,
+    "count": 4,
+    "gap": 28,
+    "movement": "sine"
+   },
+   {
+    "t": 400,
+    "type": "e_jet",
+    "x": 0.5,
+    "count": 2,
+    "gap": 40,
+    "movement": "straight"
+   },
+   {
+    "t": 700,
+    "type": "g_aa",
+    "x": 0.25,
+    "count": 1,
+    "gap": 0,
+    "movement": "straight"
+   },
+   {
+    "t": 760,
+    "type": "e_jet",
+    "x": 0.7,
+    "count": 3,
+    "gap": 36,
+    "movement": "dive"
+   },
+   {
+    "t": 1100,
+    "type": "g_tank",
+    "x": 0.6,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 1150,
+    "type": "e_prop",
+    "x": 0.2,
+    "count": 5,
+    "gap": 24,
+    "movement": "sine"
+   },
+   {
+    "t": 1600,
+    "type": "g_aa",
+    "x": 0.75,
+    "count": 2,
+    "gap": 90,
+    "movement": "straight"
+   },
+   {
+    "t": 1700,
+    "type": "e_jet",
+    "x": 0.4,
+    "count": 4,
+    "gap": 30,
+    "movement": "sine"
+   },
+   {
+    "t": 2200,
+    "type": "e_jet",
+    "x": 0.2,
+    "count": 3,
+    "gap": 30,
+    "movement": "straight"
+   },
+   {
+    "t": 2260,
+    "type": "e_jet",
+    "x": 0.8,
+    "count": 3,
+    "gap": 30,
+    "movement": "straight"
+   },
+   {
+    "t": 2700,
+    "type": "g_aa",
+    "x": 0.5,
+    "count": 3,
+    "gap": 70,
+    "movement": "straight"
+   },
+   {
+    "t": 3100,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 7,
+    "gap": 20,
+    "movement": "dive"
+   },
+   {
+    "t": 3500,
+    "type": "g_tank",
+    "x": 0.3,
+    "count": 3,
+    "gap": 70,
+    "movement": "straight"
+   },
+   {
+    "t": 3600,
+    "type": "e_jet",
+    "x": 0.6,
+    "count": 4,
+    "gap": 28,
+    "movement": "sine"
+   },
+   {
+    "t": 4100,
+    "type": "e_jet",
+    "x": 0.5,
+    "count": 5,
+    "gap": 24,
+    "movement": "dive"
+   },
+   {
+    "t": 4600,
+    "type": "g_aa",
+    "x": 0.2,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 4650,
+    "type": "g_aa",
+    "x": 0.8,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 5000,
+    "type": "e_jet",
+    "x": 0.3,
+    "count": 5,
+    "gap": 24,
+    "movement": "sine"
+   },
+   {
+    "t": 5400,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 6,
+    "gap": 20,
+    "movement": "dive"
+   }
+  ]
+ },
+ {
+  "id": "l3",
+  "name_tr": "Mavi Boğaz",
+  "tile": "tile_sea",
+  "scrollSpeed": 1.2,
+  "hpScale": 1.1,
+  "fireScale": 0.95,
+  "boss": "boss3",
+  "waves": [
+   {
+    "t": 120,
+    "type": "e_jet",
+    "x": 0.4,
+    "count": 3,
+    "gap": 30,
+    "movement": "sine"
+   },
+   {
+    "t": 420,
+    "type": "e_bomber",
+    "x": 0.5,
+    "count": 1,
+    "gap": 0,
+    "movement": "straight"
+   },
+   {
+    "t": 800,
+    "type": "g_turret",
+    "x": 0.25,
+    "count": 1,
+    "gap": 0,
+    "movement": "straight"
+   },
+   {
+    "t": 860,
+    "type": "e_prop",
+    "x": 0.7,
+    "count": 6,
+    "gap": 22,
+    "movement": "sine"
+   },
+   {
+    "t": 1300,
+    "type": "e_bomber",
+    "x": 0.3,
+    "count": 1,
+    "gap": 0,
+    "movement": "straight"
+   },
+   {
+    "t": 1360,
+    "type": "e_jet",
+    "x": 0.7,
+    "count": 4,
+    "gap": 30,
+    "movement": "dive"
+   },
+   {
+    "t": 1800,
+    "type": "g_turret",
+    "x": 0.7,
+    "count": 2,
+    "gap": 100,
+    "movement": "straight"
+   },
+   {
+    "t": 1900,
+    "type": "g_aa",
+    "x": 0.3,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 2400,
+    "type": "e_bomber",
+    "x": 0.5,
+    "count": 2,
+    "gap": 120,
+    "movement": "straight"
+   },
+   {
+    "t": 2800,
+    "type": "e_jet",
+    "x": 0.2,
+    "count": 4,
+    "gap": 26,
+    "movement": "sine"
+   },
+   {
+    "t": 2860,
+    "type": "e_jet",
+    "x": 0.8,
+    "count": 4,
+    "gap": 26,
+    "movement": "sine"
+   },
+   {
+    "t": 3300,
+    "type": "g_turret",
+    "x": 0.5,
+    "count": 2,
+    "gap": 90,
+    "movement": "straight"
+   },
+   {
+    "t": 3700,
+    "type": "e_bomber",
+    "x": 0.7,
+    "count": 1,
+    "gap": 0,
+    "movement": "straight"
+   },
+   {
+    "t": 3760,
+    "type": "e_prop",
+    "x": 0.3,
+    "count": 7,
+    "gap": 20,
+    "movement": "dive"
+   },
+   {
+    "t": 4200,
+    "type": "g_tank",
+    "x": 0.4,
+    "count": 3,
+    "gap": 60,
+    "movement": "straight"
+   },
+   {
+    "t": 4300,
+    "type": "e_jet",
+    "x": 0.6,
+    "count": 5,
+    "gap": 24,
+    "movement": "sine"
+   },
+   {
+    "t": 4800,
+    "type": "e_bomber",
+    "x": 0.3,
+    "count": 2,
+    "gap": 110,
+    "movement": "straight"
+   },
+   {
+    "t": 5300,
+    "type": "g_turret",
+    "x": 0.5,
+    "count": 3,
+    "gap": 70,
+    "movement": "straight"
+   },
+   {
+    "t": 5700,
+    "type": "e_jet",
+    "x": 0.5,
+    "count": 6,
+    "gap": 22,
+    "movement": "dive"
+   }
+  ]
+ },
+ {
+  "id": "l4",
+  "name_tr": "Buzul Geçidi",
+  "tile": "tile_snow",
+  "scrollSpeed": 1.3,
+  "hpScale": 1.5,
+  "fireScale": 1.25,
+  "boss": "boss1",
+  "waves": [
+   {
+    "t": 120,
+    "type": "e_jet",
+    "x": 0.3,
+    "count": 4,
+    "gap": 26,
+    "movement": "sine"
+   },
+   {
+    "t": 420,
+    "type": "g_aa",
+    "x": 0.7,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 500,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 7,
+    "gap": 20,
+    "movement": "dive"
+   },
+   {
+    "t": 900,
+    "type": "e_bomber",
+    "x": 0.4,
+    "count": 2,
+    "gap": 100,
+    "movement": "straight"
+   },
+   {
+    "t": 1300,
+    "type": "g_turret",
+    "x": 0.3,
+    "count": 2,
+    "gap": 90,
+    "movement": "straight"
+   },
+   {
+    "t": 1380,
+    "type": "e_jet",
+    "x": 0.7,
+    "count": 5,
+    "gap": 24,
+    "movement": "sine"
+   },
+   {
+    "t": 1900,
+    "type": "g_tank",
+    "x": 0.5,
+    "count": 4,
+    "gap": 50,
+    "movement": "straight"
+   },
+   {
+    "t": 2000,
+    "type": "e_jet",
+    "x": 0.2,
+    "count": 5,
+    "gap": 22,
+    "movement": "dive"
+   },
+   {
+    "t": 2500,
+    "type": "e_bomber",
+    "x": 0.7,
+    "count": 2,
+    "gap": 100,
+    "movement": "straight"
+   },
+   {
+    "t": 2560,
+    "type": "e_prop",
+    "x": 0.2,
+    "count": 8,
+    "gap": 18,
+    "movement": "sine"
+   },
+   {
+    "t": 3100,
+    "type": "g_aa",
+    "x": 0.2,
+    "count": 3,
+    "gap": 60,
+    "movement": "straight"
+   },
+   {
+    "t": 3150,
+    "type": "g_aa",
+    "x": 0.8,
+    "count": 3,
+    "gap": 60,
+    "movement": "straight"
+   },
+   {
+    "t": 3700,
+    "type": "e_jet",
+    "x": 0.5,
+    "count": 7,
+    "gap": 20,
+    "movement": "dive"
+   },
+   {
+    "t": 4200,
+    "type": "g_turret",
+    "x": 0.5,
+    "count": 3,
+    "gap": 70,
+    "movement": "straight"
+   },
+   {
+    "t": 4300,
+    "type": "e_bomber",
+    "x": 0.3,
+    "count": 2,
+    "gap": 90,
+    "movement": "straight"
+   },
+   {
+    "t": 4900,
+    "type": "e_jet",
+    "x": 0.3,
+    "count": 6,
+    "gap": 22,
+    "movement": "sine"
+   },
+   {
+    "t": 4960,
+    "type": "e_jet",
+    "x": 0.7,
+    "count": 6,
+    "gap": 22,
+    "movement": "sine"
+   },
+   {
+    "t": 5600,
+    "type": "g_aa",
+    "x": 0.5,
+    "count": 4,
+    "gap": 50,
+    "movement": "straight"
+   },
+   {
+    "t": 6000,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 8,
+    "gap": 16,
+    "movement": "dive"
+   }
+  ]
+ },
+ {
+  "id": "l5",
+  "name_tr": "Fırtınalı Ova",
+  "tile": "tile_grass",
+  "scrollSpeed": 1.4,
+  "hpScale": 1.9,
+  "fireScale": 1.55,
+  "boss": "boss2",
+  "waves": [
+   {
+    "t": 120,
+    "type": "e_jet",
+    "x": 0.5,
+    "count": 6,
+    "gap": 22,
+    "movement": "dive"
+   },
+   {
+    "t": 500,
+    "type": "g_turret",
+    "x": 0.2,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 560,
+    "type": "g_turret",
+    "x": 0.8,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 900,
+    "type": "e_bomber",
+    "x": 0.5,
+    "count": 2,
+    "gap": 90,
+    "movement": "straight"
+   },
+   {
+    "t": 1000,
+    "type": "e_prop",
+    "x": 0.2,
+    "count": 8,
+    "gap": 18,
+    "movement": "sine"
+   },
+   {
+    "t": 1500,
+    "type": "g_aa",
+    "x": 0.4,
+    "count": 4,
+    "gap": 50,
+    "movement": "straight"
+   },
+   {
+    "t": 1600,
+    "type": "e_jet",
+    "x": 0.7,
+    "count": 6,
+    "gap": 20,
+    "movement": "sine"
+   },
+   {
+    "t": 2100,
+    "type": "e_bomber",
+    "x": 0.25,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 2160,
+    "type": "e_bomber",
+    "x": 0.75,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 2700,
+    "type": "g_tank",
+    "x": 0.5,
+    "count": 5,
+    "gap": 45,
+    "movement": "straight"
+   },
+   {
+    "t": 2800,
+    "type": "e_jet",
+    "x": 0.3,
+    "count": 7,
+    "gap": 18,
+    "movement": "dive"
+   },
+   {
+    "t": 3400,
+    "type": "g_turret",
+    "x": 0.5,
+    "count": 4,
+    "gap": 60,
+    "movement": "straight"
+   },
+   {
+    "t": 3500,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 10,
+    "gap": 14,
+    "movement": "sine"
+   },
+   {
+    "t": 4100,
+    "type": "e_bomber",
+    "x": 0.5,
+    "count": 3,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 4700,
+    "type": "e_jet",
+    "x": 0.2,
+    "count": 7,
+    "gap": 18,
+    "movement": "sine"
+   },
+   {
+    "t": 4760,
+    "type": "e_jet",
+    "x": 0.8,
+    "count": 7,
+    "gap": 18,
+    "movement": "sine"
+   },
+   {
+    "t": 5300,
+    "type": "g_aa",
+    "x": 0.3,
+    "count": 4,
+    "gap": 45,
+    "movement": "straight"
+   },
+   {
+    "t": 5360,
+    "type": "g_aa",
+    "x": 0.7,
+    "count": 4,
+    "gap": 45,
+    "movement": "straight"
+   },
+   {
+    "t": 6000,
+    "type": "e_jet",
+    "x": 0.5,
+    "count": 8,
+    "gap": 16,
+    "movement": "dive"
+   }
+  ]
+ },
+ {
+  "id": "l6",
+  "name_tr": "Son Kale",
+  "tile": "tile_snow",
+  "scrollSpeed": 1.5,
+  "hpScale": 2.3,
+  "fireScale": 1.8,
+  "boss": "boss3",
+  "waves": [
+   {
+    "t": 120,
+    "type": "e_jet",
+    "x": 0.3,
+    "count": 6,
+    "gap": 20,
+    "movement": "dive"
+   },
+   {
+    "t": 180,
+    "type": "e_jet",
+    "x": 0.7,
+    "count": 6,
+    "gap": 20,
+    "movement": "dive"
+   },
+   {
+    "t": 600,
+    "type": "g_turret",
+    "x": 0.3,
+    "count": 3,
+    "gap": 60,
+    "movement": "straight"
+   },
+   {
+    "t": 700,
+    "type": "e_bomber",
+    "x": 0.6,
+    "count": 2,
+    "gap": 80,
+    "movement": "straight"
+   },
+   {
+    "t": 1200,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 10,
+    "gap": 14,
+    "movement": "sine"
+   },
+   {
+    "t": 1300,
+    "type": "g_aa",
+    "x": 0.7,
+    "count": 4,
+    "gap": 50,
+    "movement": "straight"
+   },
+   {
+    "t": 1900,
+    "type": "e_bomber",
+    "x": 0.3,
+    "count": 3,
+    "gap": 70,
+    "movement": "straight"
+   },
+   {
+    "t": 2000,
+    "type": "e_jet",
+    "x": 0.6,
+    "count": 8,
+    "gap": 18,
+    "movement": "sine"
+   },
+   {
+    "t": 2600,
+    "type": "g_tank",
+    "x": 0.4,
+    "count": 5,
+    "gap": 40,
+    "movement": "straight"
+   },
+   {
+    "t": 2700,
+    "type": "g_turret",
+    "x": 0.7,
+    "count": 3,
+    "gap": 60,
+    "movement": "straight"
+   },
+   {
+    "t": 3300,
+    "type": "e_jet",
+    "x": 0.2,
+    "count": 8,
+    "gap": 16,
+    "movement": "dive"
+   },
+   {
+    "t": 3360,
+    "type": "e_jet",
+    "x": 0.8,
+    "count": 8,
+    "gap": 16,
+    "movement": "dive"
+   },
+   {
+    "t": 4000,
+    "type": "e_bomber",
+    "x": 0.5,
+    "count": 3,
+    "gap": 70,
+    "movement": "straight"
+   },
+   {
+    "t": 4100,
+    "type": "g_aa",
+    "x": 0.2,
+    "count": 4,
+    "gap": 45,
+    "movement": "straight"
+   },
+   {
+    "t": 4160,
+    "type": "g_aa",
+    "x": 0.8,
+    "count": 4,
+    "gap": 45,
+    "movement": "straight"
+   },
+   {
+    "t": 4800,
+    "type": "e_prop",
+    "x": 0.5,
+    "count": 12,
+    "gap": 12,
+    "movement": "dive"
+   },
+   {
+    "t": 5400,
+    "type": "g_turret",
+    "x": 0.5,
+    "count": 5,
+    "gap": 50,
+    "movement": "straight"
+   },
+   {
+    "t": 5500,
+    "type": "e_jet",
+    "x": 0.4,
+    "count": 8,
+    "gap": 16,
+    "movement": "sine"
+   },
+   {
+    "t": 6200,
+    "type": "e_bomber",
+    "x": 0.5,
+    "count": 3,
+    "gap": 60,
+    "movement": "straight"
+   },
+   {
+    "t": 6500,
+    "type": "e_jet",
+    "x": 0.5,
+    "count": 8,
+    "gap": 14,
+    "movement": "dive"
+   }
+  ]
+ }
+]

@@ -1,0 +1,137 @@
+[
+ {
+  "id": "e_prop",
+  "kind": "air",
+  "name_tr": "Pervaneli Avcı",
+  "hp": 12,
+  "speed": 2,
+  "score": 100,
+  "sprite": "e_prop",
+  "fire": {
+   "cooldown": 110,
+   "speed": 2.5,
+   "pattern": "straight",
+   "damage": 6
+  }
+ },
+ {
+  "id": "e_jet",
+  "kind": "air",
+  "name_tr": "Jet Avcı",
+  "hp": 24,
+  "speed": 3,
+  "score": 200,
+  "sprite": "e_jet",
+  "fire": {
+   "cooldown": 90,
+   "speed": 3,
+   "pattern": "aimed",
+   "damage": 8
+  }
+ },
+ {
+  "id": "e_bomber",
+  "kind": "air",
+  "name_tr": "Ağır Bombardıman",
+  "hp": 70,
+  "speed": 1.2,
+  "score": 450,
+  "sprite": "e_bomber",
+  "fire": {
+   "cooldown": 120,
+   "speed": 2.5,
+   "pattern": "spread3",
+   "damage": 8
+  }
+ },
+ {
+  "id": "g_tank",
+  "kind": "ground",
+  "name_tr": "Tank",
+  "hp": 30,
+  "speed": 0,
+  "score": 150,
+  "sprite": "g_tank",
+  "fire": {
+   "cooldown": 120,
+   "speed": 2.5,
+   "pattern": "aimed",
+   "damage": 7
+  }
+ },
+ {
+  "id": "g_aa",
+  "kind": "ground",
+  "name_tr": "Uçaksavar",
+  "hp": 22,
+  "speed": 0,
+  "score": 250,
+  "sprite": "g_aa",
+  "fire": {
+   "cooldown": 80,
+   "speed": 3.2,
+   "pattern": "aimed",
+   "damage": 8
+  }
+ },
+ {
+  "id": "g_turret",
+  "kind": "ground",
+  "name_tr": "Savunma Kulesi",
+  "hp": 50,
+  "speed": 0,
+  "score": 300,
+  "sprite": "g_turret",
+  "fire": {
+   "cooldown": 150,
+   "speed": 2,
+   "pattern": "ring",
+   "damage": 6
+  }
+ },
+ {
+  "id": "boss1",
+  "kind": "boss",
+  "name_tr": "Demir Kartal",
+  "hp": 600,
+  "speed": 1,
+  "score": 5000,
+  "sprite": "boss1",
+  "fire": {
+   "cooldown": 70,
+   "speed": 2.8,
+   "pattern": "spread3",
+   "damage": 9
+  }
+ },
+ {
+  "id": "boss2",
+  "kind": "boss",
+  "name_tr": "Çelik Kaplan",
+  "hp": 850,
+  "speed": 1.2,
+  "score": 8000,
+  "sprite": "boss2",
+  "fire": {
+   "cooldown": 55,
+   "speed": 3,
+   "pattern": "aimed",
+   "damage": 10
+  }
+ },
+ {
+  "id": "boss3",
+  "kind": "boss",
+  "name_tr": "Fırtına Kalesi",
+  "hp": 1100,
+  "speed": 1,
+  "score": 12000,
+  "sprite": "boss3",
+  "fire": {
+   "cooldown": 90,
+   "speed": 2.6,
+   "pattern": "ring",
+   "damage": 10
+  }
+ }
+]

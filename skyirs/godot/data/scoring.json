@@ -1,0 +1,15 @@
+{
+  "comboWindow": 120,
+  "comboMax": 5,
+  "comboStep": 0.25,
+  "killBonus": {"air": 50, "ground": 75, "boss": 2000},
+  "noHitLevelBonus": 5000,
+  "levelClearBonus": 2000,
+  "pickupScore": 100,
+  "medals": [
+    {"id":"bronz","name_tr":"Bronz Madalya","minScore":30000},
+    {"id":"gumus","name_tr":"Gümüş Madalya","minScore":90000},
+    {"id":"altin","name_tr":"Altın Madalya","minScore":200000}
+  ],
+  "extraLifeEvery": 50000
+}
