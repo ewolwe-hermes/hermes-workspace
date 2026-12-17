@@ -214,7 +214,16 @@ func _process(_d: float) -> void:
 		elif ready:
 			_want_music = ""
 
+const THROTTLE_MS := {"hit": 55, "shoot_twin": 45, "shoot_spread": 60, "shoot_missile": 70, "shoot_laser": 50, "enemy_shot": 70, "explode_s": 45, "pickup": 80}
+var _last_ms := {}
+
 func sfx(name: String, pitch := 1.0, vol_db := 0.0) -> bool:
+	var gap: int = int(THROTTLE_MS.get(name, 0))
+	if gap > 0:
+		var now := Time.get_ticks_msec()
+		if now - int(_last_ms.get(name, -1000)) < gap:
+			return false
+		_last_ms[name] = now
 	_mutex.lock()
 	var have: bool = sfx_cache.has(name)
 	_mutex.unlock()

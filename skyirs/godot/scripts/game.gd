@@ -918,11 +918,11 @@ func _draw() -> void:
 		return
 	var sh := Vector2.ZERO
 	if Settings.shake:
-		var amp := shake * 0.5
+		var amp := minf(shake * 0.26, 6.0)              # yumusak sarsinti: sert titreme takilma gibi gorunuyordu
 		if warned and boss.is_empty() and state == "play":
-			amp += 1.2                                   # patron yaklasirken motor gurultusu titremesi
+			amp += 0.5                                   # patron yaklasirken hafif motor titremesi
 		elif not boss.is_empty() and float(boss["y"]) < 58.0 and state == "play":
-			amp += 1.6
+			amp += 0.6
 		if amp > 0.0:
 			sh = Vector2(frng.randf_range(-1, 1), frng.randf_range(-1, 1)) * amp
 	# zemin (ekran uzayi, 1 piksel = 1 ekran pikseli)
