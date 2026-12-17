@@ -133,6 +133,9 @@ func _prebuild_tick() -> void:
 func start_level(idx: int) -> void:
 	cur_level = clampi(idx, 0, FINAL_LEVEL - 1)
 	level_start_carry = carry.duplicate()
+	if Audio.has_method("prebuild_music"):
+		Audio.prebuild_music("level%d" % (cur_level + 1))
+		Audio.prebuild_music("boss")
 	if game != null:
 		game.queue_free()
 	game = Game.new()

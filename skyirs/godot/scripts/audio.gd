@@ -13,6 +13,7 @@ var music_player: AudioStreamPlayer
 var rr := 0
 var current_music := ""
 var played := 0
+var sync_fallback := false   # true: onbellekte olmayan sesi senkron uret (yalniz testler)
 var dropped := 0
 var _mutex := Mutex.new()
 var _jobs := {}          # ad -> WorkerThreadPool gorev kimligi (muzik / sfx)
@@ -35,6 +36,8 @@ func _ready() -> void:
 	music_player = AudioStreamPlayer.new()
 	music_player.bus = "Music"
 	add_child(music_player)
+	# tum efektleri acilista arka planda uret (oyun icinde ilk calista donma olmasin)
+	prebuild_all_sfx()
 
 func apply_volumes() -> void:
 	var s: Node = get_node_or_null("/root/Settings")
@@ -216,7 +219,12 @@ func sfx(name: String, pitch := 1.0, vol_db := 0.0) -> bool:
 	var have: bool = sfx_cache.has(name)
 	_mutex.unlock()
 	if not have:
-		var w := _build(name)      # onbellekte yoksa (nadir) senkron uret
+		if not sync_fallback:
+			# hazir degil: oyunu DONDURMA, arka planda uret ve bu seferlik atla
+			if name in SFX_NAMES:
+				_prebuild_sfx(name)
+			return false
+		var w := _build(name)      # testlerde senkron uret
 		if w == null:
 			return false
 		_mutex.lock()

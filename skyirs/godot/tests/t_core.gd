@@ -87,6 +87,22 @@ func _run() -> void:
 		ok(audio.TRACKS[tr].size() == 4, "parca tanimi " + tr)
 	ok(audio.sfx("menu_ok") or DisplayServer.get_name() == "headless", "sfx oynat")
 	await _ses_denetimi(audio)
+	# --- acilista efektler arka planda hazirlanir; oyunu dondurmaz ---
+	var waited := 0
+	while audio.sfx_cache.size() < audio.SFX_NAMES.size() and waited < 600:
+		await get_tree().process_frame
+		waited += 1
+	ok(audio.sfx_cache.size() == audio.SFX_NAMES.size(), "tum efektler acilista onbellekte (%d kare bekledi)" % waited)
+	audio.sfx_cache.erase("explode_l")
+	var t1 := Time.get_ticks_usec()
+	var r: bool = audio.sfx("explode_l")
+	var dt := (Time.get_ticks_usec() - t1) / 1000.0
+	ok(not r and dt < 5.0, "onbellekte olmayan efekt oyunu dondurmaz (%.2f ms, atlandi)" % dt)
+	var w2 := 0
+	while not audio.sfx_cache.has("explode_l") and w2 < 600:
+		await get_tree().process_frame
+		w2 += 1
+	ok(audio.sfx_cache.has("explode_l") and audio.sfx("explode_l"), "atlanan efekt arka planda uretilir ve sonra calar")
 	print("CORE: ", passes, " gecti, ", fails, " kaldi")
 	get_tree().quit(0 if fails == 0 else 1)
 
