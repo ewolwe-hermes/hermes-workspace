@@ -10,6 +10,7 @@ sys.path.insert(0, HERE)
 
 WEAPON = {'spitfire': 'twin', 'bf109': 'twin', 'p51': 'spread', 'zero': 'twin', 'mosquito': 'missile', 'f86': 'missile', 'f16': 'laser',
           'mig29': 'twin', 'gripen': 'spread', 'rafale': 'spread', 'typhoon': 'twin', 'su35': 'missile', 'f35': 'missile', 'f22': 'laser'}
+# her ucagin ozgun atis deseni game.gd 'shots()' tablosunda id ile tanimli; WEAPON taban silah (hasar/ates hizi butcesi) ve silah kutusu dongusu icindir
 PAL = ['#000000', '#ffffff', '#880000', '#aaffee', '#cc44cc', '#00cc55', '#0000aa', '#eeee77', '#dd8855', '#664400', '#ff7777', '#333333', '#777777', '#aaff66', '#0088ff', '#bbbbbb']
 
 
@@ -47,6 +48,7 @@ def main():
     air = json.load(open(f'{ROOT}/data/aircraft_v2.json'))
     for a in air:
         a['weapon'] = WEAPON[a['id']]
+        a['shot'] = a['id']   # ucaga ozgun atis deseni: godot/scripts/game.gd SHOTS[id]
     json.dump(air, open(f'{G}/data/aircraft.json', 'w'), indent=1)
     for n in ('weapons', 'enemies', 'levels', 'scoring'):
         shutil.copy(f'{ROOT}/data/{n}.json', f'{G}/data/{n}.json')

@@ -13,7 +13,8 @@
   "bomb": 2,
   "unlock": 0,
   "note": "draft",
-  "weapon": "twin"
+  "weapon": "twin",
+  "shot": "spitfire"
  },
  {
   "id": "bf109",
@@ -29,7 +30,8 @@
   "bomb": 2,
   "unlock": 0,
   "note": "draft",
-  "weapon": "twin"
+  "weapon": "twin",
+  "shot": "bf109"
  },
  {
   "id": "p51",
@@ -45,7 +47,8 @@
   "bomb": 3,
   "unlock": 0,
   "note": "draft",
-  "weapon": "spread"
+  "weapon": "spread",
+  "shot": "p51"
  },
  {
   "id": "zero",
@@ -61,7 +64,8 @@
   "bomb": 1,
   "unlock": 0,
   "note": "draft",
-  "weapon": "twin"
+  "weapon": "twin",
+  "shot": "zero"
  },
  {
   "id": "mosquito",
@@ -72,12 +76,13 @@
   "country": "UK",
   "speed": 7,
   "armor": 120,
-  "fire": 5,
+  "fire": 7,
   "damage": 9,
   "bomb": 5,
   "unlock": 1,
   "note": "draft",
-  "weapon": "missile"
+  "weapon": "missile",
+  "shot": "mosquito"
  },
  {
   "id": "f86",
@@ -88,12 +93,13 @@
   "country": "US",
   "speed": 8,
   "armor": 120,
-  "fire": 4,
+  "fire": 5,
   "damage": 12,
   "bomb": 3,
   "unlock": 1,
   "note": "draft",
-  "weapon": "missile"
+  "weapon": "missile",
+  "shot": "f86"
  },
  {
   "id": "f16",
@@ -109,7 +115,8 @@
   "bomb": 3,
   "unlock": 2,
   "note": "draft",
-  "weapon": "laser"
+  "weapon": "laser",
+  "shot": "f16"
  },
  {
   "id": "mig29",
@@ -125,7 +132,8 @@
   "bomb": 3,
   "unlock": 2,
   "note": "draft",
-  "weapon": "twin"
+  "weapon": "twin",
+  "shot": "mig29"
  },
  {
   "id": "gripen",
@@ -141,7 +149,8 @@
   "bomb": 3,
   "unlock": 3,
   "note": "draft",
-  "weapon": "spread"
+  "weapon": "spread",
+  "shot": "gripen"
  },
  {
   "id": "rafale",
@@ -157,7 +166,8 @@
   "bomb": 4,
   "unlock": 3,
   "note": "draft",
-  "weapon": "spread"
+  "weapon": "spread",
+  "shot": "rafale"
  },
  {
   "id": "typhoon",
@@ -173,7 +183,8 @@
   "bomb": 4,
   "unlock": 4,
   "note": "draft",
-  "weapon": "twin"
+  "weapon": "twin",
+  "shot": "typhoon"
  },
  {
   "id": "su35",
@@ -189,7 +200,8 @@
   "bomb": 4,
   "unlock": 4,
   "note": "draft",
-  "weapon": "missile"
+  "weapon": "missile",
+  "shot": "su35"
  },
  {
   "id": "f35",
@@ -205,7 +217,8 @@
   "bomb": 5,
   "unlock": 5,
   "note": "draft",
-  "weapon": "missile"
+  "weapon": "missile",
+  "shot": "f35"
  },
  {
   "id": "f22",
@@ -221,6 +234,7 @@
   "bomb": 5,
   "unlock": 6,
   "note": "draft",
-  "weapon": "laser"
+  "weapon": "laser",
+  "shot": "f22"
  }
 ]

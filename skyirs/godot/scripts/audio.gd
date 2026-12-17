@@ -14,6 +14,11 @@ var rr := 0
 var current_music := ""
 var played := 0
 var dropped := 0
+var _mutex := Mutex.new()
+var _jobs := {}          # ad -> WorkerThreadPool gorev kimligi (muzik / sfx)
+var _want_music := ""    # uretim bitince calinacak muzik
+
+const SFX_NAMES := ["shoot_twin", "shoot_spread", "shoot_missile", "shoot_laser", "enemy_shot", "hit", "explode_s", "explode_l", "hurt", "pickup", "bomb", "bomb_ready", "level_up", "menu_move", "menu_ok", "menu_back", "warning", "jingle_clear", "jingle_over"]
 
 func _ready() -> void:
 	for n in ["Music", "SFX"]:
@@ -135,20 +140,96 @@ func _build(name: String) -> AudioStreamWAV:
 		"jingle_over": return _wav(_seq([_tone(392, 392, 0.2, "tri", 0.3, 1.5), _tone(330, 330, 0.2, "tri", 0.3, 1.5), _tone(262, 262, 0.2, "tri", 0.3, 1.5), _tone(196, 196, 0.7, "tri", 0.32, 1.8)]), RATE)
 	return null
 
+## tum efektleri arka plan is parcaciklariyla onbellekler (oyun acilisinda bir kez cagrilir)
+func prebuild_all_sfx() -> void:
+	for n in SFX_NAMES:
+		_prebuild_sfx(n)
+
+func _prebuild_sfx(name: String) -> void:
+	_mutex.lock()
+	var skip: bool = sfx_cache.has(name) or _jobs.has("s:" + name)
+	if not skip:
+		_jobs["s:" + name] = WorkerThreadPool.add_task(_job_sfx.bind(name))
+	_mutex.unlock()
+
+func _job_sfx(name: String) -> void:
+	var w := _build(name)
+	_mutex.lock()
+	if w != null:
+		sfx_cache[name] = w
+	_jobs.erase("s:" + name)
+	_mutex.unlock()
+
+## muzigi arka planda uretir; play_music onbellekteyse aninda calar
+func prebuild_music(name: String) -> void:
+	_mutex.lock()
+	var skip: bool = music_cache.has(name) or _jobs.has("m:" + name)
+	if not skip:
+		_jobs["m:" + name] = WorkerThreadPool.add_task(_job_music.bind(name))
+	_mutex.unlock()
+
+func _job_music(name: String) -> void:
+	var w := _build_music(name)
+	_mutex.lock()
+	music_cache[name] = w
+	_jobs.erase("m:" + name)
+	_mutex.unlock()
+
+func prebuild_all_music() -> void:
+	for n in TRACKS.keys():
+		prebuild_music(n)
+
+## hazir mi (test/yukleme ekrani icin)
+func prebuild_done() -> bool:
+	_mutex.lock()
+	var d := _jobs.is_empty()
+	_mutex.unlock()
+	return d
+
+func _exit_tree() -> void:
+	# acik is parcaciklari bitmeden cikma
+	var ids := []
+	_mutex.lock()
+	for k in _jobs.keys():
+		ids.append(_jobs[k])
+	_mutex.unlock()
+	for id in ids:
+		WorkerThreadPool.wait_for_task_completion(id)
+
+func _process(_d: float) -> void:
+	# arka planda uretilen muzik hazir olunca cal
+	if _want_music != "":
+		var n := _want_music
+		_mutex.lock()
+		var w: AudioStreamWAV = music_cache.get(n, null)      # sozluk okuma da kilit altinda (is parcacigi yaziyor)
+		_mutex.unlock()
+		var ready: bool = w != null
+		if ready and current_music == n:
+			_want_music = ""
+			music_player.stream = w
+			music_player.play()
+		elif ready:
+			_want_music = ""
+
 func sfx(name: String, pitch := 1.0, vol_db := 0.0) -> bool:
-	if not sfx_cache.has(name):
-		var w := _build(name)
+	_mutex.lock()
+	var have: bool = sfx_cache.has(name)
+	_mutex.unlock()
+	if not have:
+		var w := _build(name)      # onbellekte yoksa (nadir) senkron uret
 		if w == null:
 			return false
+		_mutex.lock()
 		sfx_cache[name] = w
+		_mutex.unlock()
 	var p := players[rr % POOL]
 	rr += 1
-	if p.playing and p.get_playback_position() < 0.03 and false:
-		dropped += 1
-		return false
+	_mutex.lock()
 	p.stream = sfx_cache[name]
+	_mutex.unlock()
 	p.pitch_scale = pitch
 	p.volume_db = vol_db
+	p.stream_paused = false      # duraklatma sirasinda da (menu sesi) calsin
 	p.play()
 	played += 1
 	return true
@@ -199,41 +280,64 @@ func _build_music(name: String) -> AudioStreamWAV:
 			var bn: int = root - 12 + int(scale[degree % 7])
 			var b := _tone(_mtof(bn), _mtof(bn), step * 1.9, "tri", 0.26, 1.2, 0.5, MUSIC_RATE)
 			for i in b.size():
-				if t0 + i < n:
-					buf[t0 + i] += b[i]
+				buf[(t0 + i) % n] += b[i]       # son notalarin kuyrugu basa sarar (kesintisiz dongu)
 		# arpej / ana sesler
 		if s % 4 != 3:
 			lead_deg = clampi(lead_deg + rng.randi_range(-2, 2), 0, 9)
 			var o := 12 * (lead_deg / 7)
-			var ln: int = root + 12 + int(scale[lead_deg % 7]) + o
-			if rng.randf() < 0.18:
-				continue
-			var l := _tone(_mtof(ln), _mtof(ln), step * 0.9, "square", 0.12, 2.2, 0.25, MUSIC_RATE)
+			var ln: int = root + 12 + int(scale[lead_deg % 7])  + o
+			var rest: bool = rng.randf() < 0.18      # es: bu adimda lead calmaz (davul yine de calmali)
+			var l := PackedFloat32Array() if rest else _tone(_mtof(ln), _mtof(ln), step * 0.9, "square", 0.12, 2.2, 0.25, MUSIC_RATE)
 			for i in l.size():
-				if t0 + i < n:
-					buf[t0 + i] += l[i]
+				buf[(t0 + i) % n] += l[i]       # son notalarin kuyrugu basa sarar (kesintisiz dongu)
 		# davul benzeri
 		if s % 4 == 0:
 			var k := _tone(140, 40, step * 0.8, "tri", 0.34, 6.0, 0.5, MUSIC_RATE)
 			for i in k.size():
-				if t0 + i < n:
-					buf[t0 + i] += k[i]
+				buf[(t0 + i) % n] += k[i]       # son notalarin kuyrugu basa sarar (kesintisiz dongu)
 		if s % 4 == 2:
 			var h := _noise(step * 0.5, 0.16, 7.0, 0.7, 0.0, MUSIC_RATE)
 			for i in h.size():
-				if t0 + i < n:
-					buf[t0 + i] += h[i]
+				buf[(t0 + i) % n] += h[i]       # son notalarin kuyrugu basa sarar (kesintisiz dongu)
 	return _wav(buf, MUSIC_RATE, true)
 
 func play_music(name: String) -> void:
 	if current_music == name and music_player.playing:
 		return
 	current_music = name
-	if not music_cache.has(name):
-		music_cache[name] = _build_music(name)
-	music_player.stream = music_cache[name]
+	_mutex.lock()
+	var have: bool = music_cache.has(name)
+	var building: bool = _jobs.has("m:" + name)
+	_mutex.unlock()
+	if not have and building:
+		_want_music = name          # arka plan gorevi bitince _process caldirir
+		music_player.stop()
+		return
+	if not have:
+		var w := _build_music(name)  # onbellekte ve uretimde degil: senkron
+		_mutex.lock()
+		music_cache[name] = w
+		_mutex.unlock()
+	_want_music = ""
+	_mutex.lock()
+	var mw: AudioStreamWAV = music_cache[name]
+	_mutex.unlock()
+	music_player.stream = mw
 	music_player.play()
+	music_player.stream_paused = paused
+
+## oyun duraklatilinca muzik ve calan efektler durur; sonra kaldigi yerden devam eder.
+## Duraklatma sirasinda cagrilan sfx (menu sesleri) yine calar.
+var paused := false
+
+func set_paused(on: bool) -> void:
+	paused = on
+	music_player.stream_paused = on
+	for p in players:
+		p.stream_paused = on
 
 func stop_music() -> void:
 	current_music = ""
+	_want_music = ""
 	music_player.stop()
+	music_player.stream_paused = paused

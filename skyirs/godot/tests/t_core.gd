@@ -86,5 +86,89 @@ func _run() -> void:
 	for tr in audio.TRACKS:
 		ok(audio.TRACKS[tr].size() == 4, "parca tanimi " + tr)
 	ok(audio.sfx("menu_ok") or DisplayServer.get_name() == "headless", "sfx oynat")
+	await _ses_denetimi(audio)
 	print("CORE: ", passes, " gecti, ", fails, " kaldi")
 	get_tree().quit(0 if fails == 0 else 1)
+
+## betiklerdeki literal ses/muzik adlari, kirpilma, muzik dongusu, es zamanli erisim
+func _ses_denetimi(audio: Node) -> void:
+	var names := {}
+	var tracks := {}
+	var re_s := RegEx.create_from_string("Audio\\.sfx\\(\"([a-z_]+)\"")
+	var re_m := RegEx.create_from_string("Audio\\.play_music\\(\"([a-z0-9_]+)\"")
+	for f in ["game", "main", "settings", "overlay", "save", "i18n"]:
+		var fa := FileAccess.open("res://scripts/%s.gd" % f, FileAccess.READ)
+		if fa == null:
+			continue
+		var src := fa.get_as_text()
+		for m in re_s.search_all(src):
+			if not m.get_string(1).ends_with("_"):
+				names[m.get_string(1)] = f
+		for m in re_m.search_all(src):
+			tracks[m.get_string(1)] = f
+	ok(names.size() >= 8, "betiklerde sfx cagrisi bulundu (%d)" % names.size())
+	for n in names:
+		ok(audio._build(n) != null and n in audio.SFX_NAMES, "sfx adi _build ve SFX_NAMES ile eslesir: %s (%s)" % [n, names[n]])
+	for wid in ["twin", "spread", "missile", "laser"]:
+		ok(audio._build("shoot_" + wid) != null, "silah sesi var: shoot_" + wid)
+	for n in audio.SFX_NAMES:
+		ok(audio._build(n) != null, "SFX_NAMES girdisi uretilir: " + n)
+	for n in tracks:
+		ok(audio.TRACKS.has(n), "muzik adi TRACKS'te: %s (%s)" % [n, tracks[n]])
+	for i in range(1, 7):
+		ok(audio.TRACKS.has("level%d" % i), "bolum muzigi level%d" % i)
+	# kirpilma: hicbir ornek tam olcege (+-30000) dayanmamali
+	var clipped := []
+	for n in audio.SFX_NAMES:
+		var pk := _peak(audio._build(n))
+		if pk >= 29900:
+			clipped.append("%s=%d" % [n, pk])
+	ok(clipped.is_empty(), "sfx kirpilmiyor (tepe < 29900): " + str(clipped))
+	var mclip := []
+	for n in ["level1", "level4", "boss", "menu"]:
+		var mw: AudioStreamWAV = audio._build_music(n)
+		if _peak(mw) >= 29900:
+			mclip.append(n)
+		# dongu sinirinda sureksizlik: son ornek ile ilk ornek yakin olmali
+		var d: PackedByteArray = mw.data
+		var last := d.decode_s16(d.size() - 2)
+		var first := d.decode_s16(0)
+		ok(absi(last - first) < 1200, "muzik dongusu sureksiz degil %s (son=%d ilk=%d)" % [n, last, first])
+		ok(mw.loop_end == d.size() / 2, "dongu sonu = kare sayisi " + n)
+	ok(mclip.is_empty(), "muzik kirpilmiyor: " + str(mclip))
+	# davul her 4. adimda calmali (lead notasi atlanan adimlarda da): vurus pencerelerinin RMS'i
+	var mm: AudioStreamWAV = audio._build_music("level1")
+	var stp: float = 60.0 / 132.0 / 2.0
+	var rms_min := 9.0
+	var rms_dbg := []
+	for s_i in range(0, 64, 4):
+		var o: int = int(s_i * stp * audio.MUSIC_RATE)
+		var acc := 0.0
+		for j in range(0, 400):
+			var v := float(mm.data.decode_s16((o + j) * 2)) / 30000.0
+			acc += v * v
+		var r := sqrt(acc / 400.0)
+		rms_min = minf(rms_min, r)
+		rms_dbg.append(snappedf(r, 0.01))
+	print("kick RMS: ", rms_dbg)
+	ok(rms_min > 0.15, "muzik: her 4. adimda davul vurusu var (min RMS %.3f)" % rms_min)
+	# es zamanli: arka planda uretim surerken ana is parcaciginda sfx/play_music/okuma
+	audio.sfx_cache.clear(); audio.music_cache.clear()
+	audio.prebuild_all_music(); audio.prebuild_all_sfx()
+	var spins := 0
+	var names_l: Array = audio.TRACKS.keys()
+	while not audio.prebuild_done() and spins < 4000:
+		audio.sfx(audio.SFX_NAMES[spins % audio.SFX_NAMES.size()])
+		audio.play_music(names_l[spins % names_l.size()])
+		await get_tree().process_frame
+		spins += 1
+	ok(audio.prebuild_done(), "es zamanli uretim bitti (%d tur)" % spins)
+	ok(audio.music_cache.size() == audio.TRACKS.size() and audio.sfx_cache.size() >= audio.SFX_NAMES.size(), "onbellekler tam (muzik %d/%d sfx %d)" % [audio.music_cache.size(), audio.TRACKS.size(), audio.sfx_cache.size()])
+	audio.stop_music()
+
+func _peak(w: AudioStreamWAV) -> int:
+	var d := w.data
+	var pk := 0
+	for i in range(0, d.size() - 1, 2):
+		pk = maxi(pk, absi(d.decode_s16(i)))
+	return pk
