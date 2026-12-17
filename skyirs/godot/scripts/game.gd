@@ -933,7 +933,7 @@ func _draw() -> void:
 		var off := fposmod(scroll * Z, 32.0)
 		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 		draw_texture_rect(tt, Rect2(-40, off - 32.0, 1040, 620), true)
-	_draw_boss_shadow(sh)
+	# patron golgesi kaldirildi (gorsel olarak takilma hissi veriyordu)
 	_world_xf(sh)
 	for e in enemies:
 		if e["kind"] == "ground":

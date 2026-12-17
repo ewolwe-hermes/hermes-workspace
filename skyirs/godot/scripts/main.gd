@@ -70,6 +70,10 @@ func _ready() -> void:
 		var lvl := int(ua[bi + 1]) - 1 if ua.size() > bi + 1 and ua[bi + 1].is_valid_int() else 0
 		if ua.size() > bi + 2 and Data.aircraft_by_id(ua[bi + 2]).get("id", "") == ua[bi + 2]:
 			Save.selected = ua[bi + 2]
+		if ua.has("--quiet"):     # yalniz bu calistirma: ses kapali, sarsinti kapali (ayar dosyasina yazilmaz)
+			Settings.muted = true
+			Settings.shake = false
+			Audio.apply_volumes()
 		carry = {"score": 0, "continues": 3, "wl": 3, "gauge": 100.0}
 		start_level(lvl)
 		game.ev_i = game.events.size()
