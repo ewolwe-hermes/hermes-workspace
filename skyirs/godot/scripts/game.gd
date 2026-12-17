@@ -245,7 +245,7 @@ func step() -> void:
 	var smul_t := 1.0
 	if warned and boss.is_empty() and state == "play":
 		warn_t += 1
-		smul_t = 1.0 + 0.55 * (0.5 + 0.5 * sin(float(warn_t) * 0.06))
+		smul_t = 1.0   # sabit: hiz dalgalanmasi takilma hissi veriyordu
 	elif state == "clear":
 		smul_t = 1.0 + 4.0 * clampf(float(state_t - CLEAR_CENTER) / float(CLEAR_END - CLEAR_CENTER), 0.0, 1.0)
 	smul += (smul_t - smul) * 0.06
@@ -995,15 +995,15 @@ func _draw_boss_shadow(sh: Vector2) -> void:
 		if not warned or eta <= 0 or eta > 150:
 			return
 		var kk := 1.0 - float(eta) / 150.0
-		var sc := (0.25 + 0.75 * kk) * BOSS_K
-		draw_set_transform(sh + Vector2(W / 2.0, 70.0 + kk * 30.0) * Z, 0.0, Vector2(Z * sc, Z * sc))
-		draw_texture_rect(tx, Rect2(-sz.x / 2, -sz.y / 2, sz.x, sz.y), false, Color(0, 0, 0, 0.12 + 0.28 * kk))
+		var sc := (0.12 + 0.3 * kk) * BOSS_K
+		draw_set_transform(sh + Vector2(W / 2.0, 50.0 + kk * 12.0) * Z, 0.0, Vector2(Z * sc, Z * sc))
+		draw_texture_rect(tx, Rect2(-sz.x / 2, -sz.y / 2, sz.x, sz.y), false, Color(0, 0, 0, 0.06 + 0.12 * kk))
 	else:
 		var by: float = boss["y"]
 		var near := clampf((by + 60.0) / 118.0, 0.0, 1.0)
-		var sc := BOSS_K * (1.35 - 0.35 * near)
-		draw_set_transform(sh + Vector2(float(boss["x"]) + 6.0, by + 6.0 + 30.0 * (1.0 - near)) * Z, 0.0, Vector2(Z * sc, Z * sc))
-		draw_texture_rect(tx, Rect2(-sz.x / 2, -sz.y / 2, sz.x, sz.y), false, Color(0, 0, 0, 0.3))
+		var sc := BOSS_K * 0.8
+		draw_set_transform(sh + Vector2(float(boss["x"]) + 5.0, by + 8.0) * Z, 0.0, Vector2(Z * sc, Z * sc))
+		draw_texture_rect(tx, Rect2(-sz.x / 2, -sz.y / 2, sz.x, sz.y), false, Color(0, 0, 0, 0.2 * near))
 
 ## oyuncu ucagi: yatis (roll) -> yatay daralma + hafif donus + inen kanatta koyu ton; motor alevi; namlu parlamasi
 func _draw_player(sh: Vector2) -> void:
@@ -1179,9 +1179,9 @@ func _warn_pulse() -> float:
 func _draw_warn_vignette() -> void:
 	var pl := _warn_pulse()
 	var fade := clampf(float(warn_t) / 20.0, 0.0, 1.0)
-	for i in 8:
-		var a := (0.1 + 0.5 * pl) * fade * (1.0 - float(i) / 8.0)
-		draw_rect(Rect2(i * 10.0 + 5.0, i * 8.0 + 4.0, 960.0 - i * 20.0 - 10.0, 540.0 - i * 16.0 - 8.0), Color(1, 0.05, 0.05, a), false, 10.0)
+	for i in 3:
+		var a := (0.1 + 0.4 * pl) * fade * (1.0 - float(i) / 3.0)
+		draw_rect(Rect2(i * 20.0 + 10.0, i * 16.0 + 8.0, 960.0 - i * 40.0 - 20.0, 540.0 - i * 32.0 - 16.0), Color(1, 0.05, 0.05, a), false, 20.0)
 	if pl > 0.6:
 		draw_rect(Rect2(0, 0, 960, 540), Color(1, 0.1, 0.1, (pl - 0.6) * 0.18 * fade))
 

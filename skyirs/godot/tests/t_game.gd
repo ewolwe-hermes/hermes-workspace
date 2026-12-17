@@ -240,7 +240,7 @@ func _yeni_testler() -> void:
 		gb.test_vec = Vector2.ZERO; gb.test_fire = false; gb.p["hp"] = gb.p["maxhp"]
 		gb.step(); guard += 1
 		if gb.warned: saw_warn = true; smax = maxf(smax, gb.smul)
-	ok(saw_warn and smax > 1.15, "patron uyarisi: zemin hizi dalgalanir (max x%.2f)" % smax)
+	ok(saw_warn and smax < 1.05, "patron uyarisi: zemin hizi sabit, takilma hissi yok (max x%.2f)" % smax)
 	ok(gb._warn_pulse() >= 0.0 and gb.boss_t > 0, "uyari vinyeti nabzi")
 	ok(not gb.boss.is_empty(), "patron geldi")
 	gb.test_vec = Vector2(1, 0)

@@ -137,7 +137,7 @@ func start_level(idx: int) -> void:
 		game.queue_free()
 	game = Game.new()
 	add_child(game)
-	game.z_index = 0
+	game.z_index = -1   # oyun cizimi menulerin (main) altinda kalsin; yoksa pause menusu ortulur
 	game.setup(Save.selected, cur_level, carry)
 	_sync_audio_pause(false)
 	game.level_cleared.connect(_on_level_cleared)

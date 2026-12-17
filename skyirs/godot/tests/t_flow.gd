@@ -129,6 +129,7 @@ func _run() -> void:
 	main.hangar_sel = 0
 	await press("menu_ok")
 	ok(main.state == "play" and main.game != null, "ucak secildi -> bolum basladi")
+	ok(main.game.z_index < main.z_index, "cizim sirasi: oyun menunun ALTINDA (Esc menusu ortulmez), z=%d" % main.game.z_index)
 	await frames(60)
 	ok(main.game.t > 30, "oyun adimlari ilerliyor (t=%d)" % main.game.t)
 	# duraklat
