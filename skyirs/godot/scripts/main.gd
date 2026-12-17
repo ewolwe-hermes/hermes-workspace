@@ -60,6 +60,17 @@ func _ready() -> void:
 	Audio.apply_volumes()
 	hangar_sel = _index_of(Save.selected)
 	go("lang")
+	# hata ayiklama: godot ... -- --boss [bolum] [ucak]  -> dogrudan patron savasi (normal akisi etkilemez)
+	var ua := OS.get_cmdline_user_args()
+	if ua.has("--boss"):
+		var bi := ua.find("--boss")
+		var lvl := int(ua[bi + 1]) - 1 if ua.size() > bi + 1 and ua[bi + 1].is_valid_int() else 0
+		if ua.size() > bi + 2 and Data.aircraft_by_id(ua[bi + 2]).get("id", "") == ua[bi + 2]:
+			Save.selected = ua[bi + 2]
+		carry = {"score": 0, "continues": 3, "wl": 3, "gauge": 100.0}
+		start_level(lvl)
+		game.ev_i = game.events.size()
+		game.t = int(game.events[game.events.size() - 1]["t"]) + 100
 
 func _index_of(id: String) -> int:
 	var arr := Data.aircraft()
