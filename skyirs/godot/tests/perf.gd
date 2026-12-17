@@ -6,6 +6,9 @@ var g: Game
 var main: Node2D
 var ready_ok := false
 var reported := false
+var phys_count := 0
+var phys_prev := 0
+var steps_hist := {}
 var last_us := 0
 var frames := []         # [kare_ms, adim_ms, fx, ebullets, enemies, bullets, durum]
 var step_ms := 0.0
@@ -57,6 +60,7 @@ func _act(a: String, on: bool) -> void:
 func _physics_process(_d: float) -> void:
 	if not ready_ok or g == null or not is_instance_valid(g) or g.state == "over":
 		return
+	phys_count += 1
 	_bot()
 	step_ms = 0.0
 	# patrona atla: kalan dalgalari atla
@@ -79,6 +83,10 @@ func _process(_d: float) -> void:
 	var now := Time.get_ticks_usec()
 	var ms := (now - last_us) / 1000.0
 	last_us = now
+	var ns := phys_count - phys_prev
+	phys_prev = phys_count
+	if frames.size() > 30:
+		steps_hist[ns] = int(steps_hist.get(ns, 0)) + 1
 	frames.append([ms, step_ms, g.fx.size(), g.ebullets.size(), g.enemies.size(), g.bullets.size(), g.state, phase])
 	var secs := (Time.get_ticks_msec() - t_start) / 1000.0
 	if g.state == "over" or main.state != "play" or secs > 100.0:
@@ -115,6 +123,7 @@ func _report() -> void:
 	for k in by_phase:
 		var v: Array = by_phase[k]
 		out += "  %s: kare=%d ort=%.2f max=%.1f max_fx=%d\n" % [k, v[0], v[1] / v[0], v[2], v[3]]
+	out += "FIZIK ADIMI / KARE dagilimi (1 olmali): %s\n" % str(steps_hist)
 	out += "EN KOTU 12 KARE (kare_ms, adim_ms, fx, dusmanmermi, dusman, mermi, durum, faz):\n"
 	for i in mini(12, worst.size()):
 		out += "  " + str(worst[i]) + "\n"
