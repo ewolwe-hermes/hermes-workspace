@@ -230,7 +230,23 @@ func _bomb_pressed() -> bool:
 	return edge
 
 # ---------------- ana adim ----------------
+## olcum: bir bolumun suresi esigi asarsa user://slow.log'a yazar
+func _tl(label: String, t0_usec: int, min_ms := 8.0) -> void:
+	var ms := (Time.get_ticks_usec() - t0_usec) / 1000.0
+	if ms < min_ms:
+		return
+	var f := FileAccess.open("user://slow.log", FileAccess.READ_WRITE if FileAccess.file_exists("user://slow.log") else FileAccess.WRITE)
+	if f != null:
+		f.seek_end()
+		f.store_line("  [olcum] %s: %.1f ms (t=%d durum=%s)" % [label, ms, t, state])
+		f.close()
+
 func step() -> void:
+	var _t0 := Time.get_ticks_usec()
+	_step_inner()
+	_tl("step()", _t0)
+
+func _step_inner() -> void:
 	if state == "over":
 		return
 	t += 1
@@ -716,10 +732,12 @@ func _damage_enemy(e: Dictionary, dmg: float, from_bomb: bool) -> void:
 		p["gauge"] = minf(100.0, float(p["gauge"]) + 6.0)
 	if k == "boss":
 		# zincirleme patlamalar (gecikmeli), her biri ses ve sarsinti tetikler
+		var _tb := Time.get_ticks_usec()
 		for i in 14:
 			var dl := i * 5
 			_explode(e["x"] + rng.randf_range(-34, 34), e["y"] + rng.randf_range(-22, 22), rng.randf_range(16, 30), i % 3 == 0, dl, i > 9)
 			_addfx({"k": "evt", "age": -dl, "life": 1, "shk": 10.0 + (i % 4) * 3.0, "snd": "explode_l" if i % 2 == 0 else "explode_s"}, true)
+		_tl("patron olum: 14 patlama olusturma", _tb, 5.0)
 		_explode(e["x"], e["y"], 46.0, true, 70)
 		_addfx({"k": "evt", "age": -70, "life": 1, "shk": 28.0, "snd": "explode_l"}, true)
 		shake = 26.0
@@ -735,8 +753,12 @@ func _damage_enemy(e: Dictionary, dmg: float, from_bomb: bool) -> void:
 			_add_score(int(sco.get("noHitLevelBonus", 0)))
 		banner = I18n.t("stage_clear"); banner_t = 200
 		if not test_mode:
+			var _ta := Time.get_ticks_usec()
 			Audio.sfx("jingle_clear"); Audio.sfx("explode_l")
+			_tl("patron olum: jingle+explode sfx", _ta, 5.0)
+			_ta = Time.get_ticks_usec()
 			Audio.stop_music()
+			_tl("patron olum: stop_music", _ta, 5.0)
 	else:
 		var big: bool = e["id"] == "e_bomber" or k == "ground"
 		var sz := 22.0 if e["id"] == "e_bomber" else (17.0 if k == "ground" else (13.0 if e["id"] == "e_jet" else 11.0))
@@ -915,6 +937,11 @@ func _world_xf(sh: Vector2) -> void:
 	draw_set_transform(sh + ZC * (1.0 - zk), 0.0, Vector2(Z * zk, Z * zk))
 
 func _draw() -> void:
+	var _t0 := Time.get_ticks_usec()
+	_draw_inner()
+	_tl("_draw()", _t0)
+
+func _draw_inner() -> void:
 	if lv.is_empty():
 		return
 	var sh := Vector2.ZERO

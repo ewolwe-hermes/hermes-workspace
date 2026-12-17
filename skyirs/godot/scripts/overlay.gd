@@ -8,6 +8,7 @@ var worst_t := 0.0
 var last_us := 0
 var slow_lines := 0
 var played_prev := 0
+var pending_eng := false
 
 func _ready() -> void:
 	last_us = Time.get_ticks_usec()
@@ -44,6 +45,14 @@ func _process(_d: float) -> void:
 			f.store_line("%.1f ms  %s" % [frame_ms, ctx])
 			f.close()
 		slow_lines += 1
+		pending_eng = true
+	elif pending_eng:
+		pending_eng = false
+		var f2 := FileAccess.open("user://slow.log", FileAccess.READ_WRITE)
+		if f2 != null:
+			f2.seek_end()
+			f2.store_line("  [motor] script=%.1f ms fizik=%.1f ms cizim_cagrisi=%d nesne=%d bellek=%.0f MB" % [Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)), int(Performance.get_monitor(Performance.OBJECT_COUNT)), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0])
+			f2.close()
 	played_prev = Audio.played
 	queue_redraw()
 
