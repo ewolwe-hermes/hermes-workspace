@@ -3,6 +3,9 @@ extends Node2D
 ## Kullanim: godot --path . res://tests/perf.tscn -- [ucak] [bolum]   -> user://perf.txt
 
 var g: Game
+var main: Node2D
+var ready_ok := false
+var reported := false
 var last_us := 0
 var frames := []         # [kare_ms, adim_ms, fx, ebullets, enemies, bullets, durum]
 var step_ms := 0.0
@@ -17,13 +20,17 @@ func _ready() -> void:
 	if args.size() > 0: aircraft = args[0]
 	if args.size() > 1: level = int(args[1])
 	Audio.sync_fallback = false
-	g = Game.new()
-	add_child(g)
-	g.z_index = -1
-	g.test_mode = true
-	g.setup(aircraft, level, {"continues": 9})
+	# GERCEK akis: main.tscn + ses + klavye eylemleri (test_mode KAPALI)
+	Save.selected = aircraft
+	main = load("res://scenes/main.tscn").instantiate()
+	add_child(main)
+	await get_tree().process_frame
+	main.carry = {"score": 0, "continues": 9, "wl": 1, "gauge": 0.0}
+	main.start_level(level)
+	g = main.game
 	t_start = Time.get_ticks_msec()
 	last_us = Time.get_ticks_usec()
+	ready_ok = true
 
 func _bot() -> void:
 	var tx: float = g.p["x"]
@@ -34,18 +41,24 @@ func _bot() -> void:
 			if e["kind"] != "ground" and float(e["y"]) > 0.0:
 				tx = e["x"]; break
 	var dx := tx - float(g.p["x"])
-	g.test_vec = Vector2(clampf(dx / 10.0, -1, 1), clampf((200.0 - float(g.p["y"])) / 20.0, -1, 1))
-	g.test_fire = true
-	g.test_bomb = float(g.p["gauge"]) >= 100.0 and not g.boss.is_empty()
+	var vy := clampf((200.0 - float(g.p["y"])) / 20.0, -1, 1)
+	_act("move_left", dx < -6.0); _act("move_right", dx > 6.0)
+	_act("move_up", vy < -0.3); _act("move_down", vy > 0.3)
+	_act("fire", true)
+	_act("bomb", float(g.p["gauge"]) >= 100.0 and not g.boss.is_empty())
 	g.p["hp"] = g.p["maxhp"]
 
+func _act(a: String, on: bool) -> void:
+	if on and not Input.is_action_pressed(a):
+		Input.action_press(a)
+	elif not on and Input.is_action_pressed(a):
+		Input.action_release(a)
+
 func _physics_process(_d: float) -> void:
-	if g == null or g.state == "over":
+	if not ready_ok or g == null or not is_instance_valid(g) or g.state == "over":
 		return
 	_bot()
-	var a := Time.get_ticks_usec()
-	g.step()
-	step_ms = (Time.get_ticks_usec() - a) / 1000.0
+	step_ms = 0.0
 	# patrona atla: kalan dalgalari atla
 	if phase == "level" and Time.get_ticks_msec() - t_start > 3000:
 		g.ev_i = g.events.size()
@@ -58,15 +71,23 @@ func _physics_process(_d: float) -> void:
 		pass
 
 func _process(_d: float) -> void:
+	if not ready_ok:
+		return
+	if g == null or not is_instance_valid(g):
+		_report()
+		return
 	var now := Time.get_ticks_usec()
 	var ms := (now - last_us) / 1000.0
 	last_us = now
 	frames.append([ms, step_ms, g.fx.size(), g.ebullets.size(), g.enemies.size(), g.bullets.size(), g.state, phase])
 	var secs := (Time.get_ticks_msec() - t_start) / 1000.0
-	if g.state == "over" or secs > 100.0:
+	if g.state == "over" or main.state != "play" or secs > 100.0:
 		_report()
 
 func _report() -> void:
+	if reported:
+		return
+	reported = true
 	set_process(false)
 	set_physics_process(false)
 	var f := FileAccess.open("user://perf.txt", FileAccess.WRITE)
