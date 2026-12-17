@@ -167,6 +167,10 @@ static func shots() -> Dictionary:
 	return s
 
 # ---------------- kurulum ----------------
+func _ready() -> void:
+	# kesirli olcek ve kesirli kaydirma icin yumusak filtre: en yakin komsu, hareket ederken piksel titresimi (takilma gibi) yapiyordu
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
 func setup(aircraft_id: String, level_index: int, carry: Dictionary = {}) -> void:
 	weapons = Data.weapons()
 	edefs = Data.enemies()
