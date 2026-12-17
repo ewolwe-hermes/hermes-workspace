@@ -5,3 +5,5 @@
 - Plan, senaryo (A), uçak ölçüleri, ajan görev tahtası yazıldı.
 - Ali tam yetki verdi; ajanlarla paralel ilerleme başladı.
 - Blender 4.5.17 hem PC'de hem Linux'ta; ilk 4 uçak v3 render edildi (çıktı: `blender_out/v3`).
+- Ajanlar bitti: uçak v4 (4 uçak, ölçülü), yer nesneleri (25 nesne × 3 durum), 6 harita şeridi v2, Game UI Database + Raptor yapısı + ses skill araştırması, briefings.json (5 dil).
+- Ses önerisi: `elevenlabs-sound-design` (Nous resmi, 3 denetim geçti; ücretli API anahtarı ister) — kurulmadı, karar bekliyor. Ücretsiz alternatif: kodla üretilen sesi güçlendirmek.

@@ -5,11 +5,11 @@ Ortak: Blender Linux `~/tools/blender/blender-4.5.17-linux-x64/blender -b --fact
 
 | # | Görev | Sahip dosyalar | Durum |
 |---|-------|----------------|-------|
-| A | Yer nesneleri (tank, uçaksavar, ev, köprü, varil, tanker, kamyon, depo + yıkık hâlleri) | `skyirs/tools/blender/world_objects.py`, `blender_out/world/` | bekliyor |
-| B | Düşman uçakları (6) + patronlar (3) | `skyirs/tools/blender/enemies.py`, `blender_out/enemies/` | bekliyor |
-| C | Uzun harita zeminleri (6 şerit) + yerleşim çapaları | `skyirs/tools/blender/terrain.py`, `blender_out/maps/` | bekliyor |
-| D | Araştırma: Game UI Database harita örnekleri, Raptor tarzı bölüm yapısı, ses skill'i; senaryo metinleri (5 dil) | `skyirs-vault/Referans/*`, `skyirs/godot/data/briefings.json` | bekliyor |
-| E | Oyuncu uçakları v4 (ölçülere göre) | `skyirs/tools/blender/aircraft.py`, `specs.json` | ben |
+| A | Yer nesneleri (25 nesne × ok/hasar/yıkık) | `world_objects.py`, `blender_out/world/` | **bitti** (3 vision turu; kalan: karargâh kenara değiyor, duman sprite'a pişmiş) |
+| B | Düşman uçakları (6) + patronlar (3) | `enemies.py`, `blender_out/enemies/` | **sıradaki** |
+| C | Uzun harita zeminleri (6 şerit) + yerleşim çapaları | `terrain.py`, `blender_out/maps/` | **v2 bitti** (kalan: orman topu gibi, buzul dağ kabarcık, lav ince, koyu) |
+| D | Araştırma + senaryo metinleri (5 dil) | `Referans/*`, `briefings.json` | **bitti** |
+| E | Oyuncu uçakları v4 (ölçülere göre) ilk 4 | `aircraft.py` | **bitti** (Ali onayı bekleniyor; kalan 10 uçak sırada) |
 
 ## Kabul ölçütleri
 - Her görsel çıktı için: sheet.jpg + vision analizi 2 tur; kusur listesi ve düzeltme.
