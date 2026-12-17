@@ -170,7 +170,7 @@ def flat_mat(name, color, rough=0.5):
     return m
 
 
-def paint_mat(name, base, hi, lo, camo, rough=0.38, metal=0.22):
+def paint_mat(name, base, hi, lo, camo, rough=0.3, metal=0.35):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -178,53 +178,68 @@ def paint_mat(name, base, hi, lo, camo, rough=0.38, metal=0.22):
     bsdf = nodes["Principled BSDF"]
     bsdf.inputs["Metallic"].default_value = metal
     bsdf.inputs["Roughness"].default_value = rough
-    for k in ("Specular IOR Level",):
-        if k in bsdf.inputs:
-            bsdf.inputs[k].default_value = 0.6
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.7
+    if "Coat Weight" in bsdf.inputs:
+        bsdf.inputs["Coat Weight"].default_value = 0.35
+        bsdf.inputs["Coat Roughness"].default_value = 0.12
     tc = nodes.new("ShaderNodeTexCoord")
     noise = nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = 2.4 if camo else 9.0
+    noise.inputs["Scale"].default_value = 2.4 if camo else 7.0
     noise.inputs["Detail"].default_value = 5.0
     noise.inputs["Roughness"].default_value = 0.6
     links.new(tc.outputs["Object"], noise.inputs["Vector"])
     ramp = nodes.new("ShaderNodeValToRGB")
     if camo:
         ramp.color_ramp.interpolation = 'CONSTANT'
-        c0, c1 = lin(camo[0]), lin(camo[1])
         el = ramp.color_ramp.elements
         el[0].position = 0.0
         el[0].color = base
         el[1].position = 0.46
-        el[1].color = c0
+        el[1].color = lin(camo[0])
         e3 = el.new(0.68)
-        e3.color = c1
+        e3.color = lin(camo[1])
     else:
-        ramp.color_ramp.elements[0].position = 0.35
-        ramp.color_ramp.elements[0].color = base
-        ramp.color_ramp.elements[1].position = 0.65
+        ramp.color_ramp.elements[0].position = 0.30
+        ramp.color_ramp.elements[0].color = lo if False else base
+        ramp.color_ramp.elements[1].position = 0.75
         ramp.color_ramp.elements[1].color = hi
     links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
-    # panel cizgileri
-    brick = nodes.new("ShaderNodeTexBrick")
-    brick.inputs["Scale"].default_value = 2.6
-    brick.inputs["Mortar Size"].default_value = 0.012
-    brick.inputs["Brick Width"].default_value = 0.8
-    brick.inputs["Row Height"].default_value = 0.35
-    brick.inputs["Color1"].default_value = (1, 1, 1, 1)
-    brick.inputs["Color2"].default_value = (1, 1, 1, 1)
-    brick.inputs["Mortar"].default_value = (0, 0, 0, 1)
-    links.new(tc.outputs["Object"], brick.inputs["Vector"])
-    mul = nodes.new("ShaderNodeMix")
-    mul.data_type = 'RGBA'
-    mul.blend_type = 'MULTIPLY'
-    mul.inputs["Factor"].default_value = 1.0
-    links.new(ramp.outputs["Color"], mul.inputs["A"])
-    links.new(brick.outputs["Color"], mul.inputs["B"])
-    links.new(mul.outputs["Result"], bsdf.inputs["Base Color"])
+    # ince panel cizgileri (kanat/govde boyunca ve enine), tuglaya benzemesin diye seyrek
+    def line_mask(direction, scale):
+        wv = nodes.new("ShaderNodeTexWave")
+        wv.wave_type = 'BANDS'
+        wv.bands_direction = direction
+        wv.wave_profile = 'SAW'
+        wv.inputs["Scale"].default_value = scale
+        wv.inputs["Distortion"].default_value = 0.0
+        links.new(tc.outputs["Object"], wv.inputs["Vector"])
+        th = nodes.new("ShaderNodeMath")
+        th.operation = 'GREATER_THAN'
+        th.inputs[1].default_value = 0.975
+        links.new(wv.outputs["Fac"], th.inputs[0])
+        return th
+    my = line_mask('Y', 0.42)
+    mx = line_mask('X', 0.30)
+    mm = nodes.new("ShaderNodeMath")
+    mm.operation = 'MAXIMUM'
+    links.new(my.outputs[0], mm.inputs[0])
+    links.new(mx.outputs[0], mm.inputs[1])
+    mf = nodes.new("ShaderNodeMath")
+    mf.operation = 'MULTIPLY'
+    mf.inputs[1].default_value = 0.5
+    links.new(mm.outputs[0], mf.inputs[0])
+    mix = nodes.new("ShaderNodeMix")
+    mix.data_type = 'RGBA'
+    mix.inputs["B"].default_value = (0.03, 0.03, 0.04, 1)
+    links.new(mf.outputs[0], mix.inputs["Factor"])
+    links.new(ramp.outputs["Color"], mix.inputs["A"])
+    links.new(mix.outputs["Result"], bsdf.inputs["Base Color"])
     bump = nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.35
-    bump.inputs["Distance"].default_value = 0.01
-    links.new(brick.outputs["Fac"], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.5
+    bump.inputs["Distance"].default_value = 0.004
+    bump.invert = True
+    links.new(mm.outputs[0], bump.inputs["Height"])
     links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
     return m
 
@@ -266,11 +281,11 @@ def setup_scene(size, shadow):
     w.use_nodes = True
     bg = w.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = (0.62, 0.7, 0.8, 1)
-    bg.inputs["Strength"].default_value = 0.85
+    bg.inputs["Strength"].default_value = 0.5
     sc.world = w
     sun = bpy.data.lights.new("sun", 'SUN')
-    sun.energy = 3.6
-    sun.angle = math.radians(5)
+    sun.energy = 4.6
+    sun.angle = math.radians(11)
     so = bpy.data.objects.new("sun", sun)
     bpy.context.scene.collection.objects.link(so)
     d = Vector((0.55, -0.35, -0.75)).normalized()       # ust-soldan, saga-asagi
@@ -285,7 +300,7 @@ def setup_scene(size, shadow):
     co.rotation_euler = (t, 0, 0)
     sc.camera = co
     if shadow:
-        bpy.ops.mesh.primitive_plane_add(size=30, location=(0.0, 0.0, -1.1))
+        bpy.ops.mesh.primitive_plane_add(size=30, location=(0.0, 0.0, -0.5))
         pl = bpy.context.active_object
         pl.is_shadow_catcher = True
 
@@ -295,49 +310,108 @@ def render(path):
     bpy.ops.render.render(write_still=True)
 
 
+def chaikin(poly, n):
+    pts = [tuple(p) for p in poly]
+    for _ in range(n):
+        out = []
+        for i in range(len(pts)):
+            p, q = pts[i], pts[(i + 1) % len(pts)]
+            out.append((0.75 * p[0] + 0.25 * q[0], 0.75 * p[1] + 0.25 * q[1]))
+            out.append((0.25 * p[0] + 0.75 * q[0], 0.25 * p[1] + 0.75 * q[1]))
+        pts = out
+    return pts
+
+
+def bevel(ob, w=0.035):
+    md = ob.modifiers.new("bev", 'BEVEL')
+    md.width = w
+    md.segments = 3
+    md.limit_method = 'ANGLE'
+
+
+def leading_y(poly, x):
+    best = 99.0
+    n = len(poly)
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        if min(x1, x2) - 1e-6 <= x <= max(x1, x2) + 1e-6 and abs(x2 - x1) > 1e-6:
+            t = (x - x1) / (x2 - x1)
+            best = min(best, y1 + (y2 - y1) * t)
+    return best
+
+
+def cyl(name, x, y, z, r, length, color, rot=(math.radians(-90), 0, 0), rough=0.4, metal=0.0):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=16, radius=r * S, depth=length * S, location=(x * S, (CY - y) * S, z * S), rotation=rot)
+    ob = bpy.context.active_object
+    ob.name = name
+    ob.data.materials.append(flat_mat(name + "_m", color, rough))
+    return ob
+
+
+SMOOTH = {"spitfire": (1, 1), "zero": (1, 1), "mosquito": (1, 1), "bf109": (0, 0), "p51": (1, 0)}
+
+
 def build_aircraft(ac, spec):
     base, hi, lo, acc = (lin(c) for c in spec["cols"])
     paint = paint_mat("paint_" + ac, base, hi, lo, spec.get("camo"))
-    paint_wing = paint_mat("paintw_" + ac, base, hi, lo, spec.get("camo"))
+    ws, ts = SMOOTH.get(ac, (0, 0))
+    wing_poly = chaikin(spec["wing"], ws) if ws else spec["wing"]
+    tail_poly = chaikin(spec["tail"], ts) if ts else spec["tail"]
     fus, y0, y1 = fuselage(spec["body"])
     fus.data.materials.append(paint)
-    # govde ustu hafif sirt cizgisi: yok; kanat
-    objs = []
-    wings, wx0, wx1 = slab("wing", spec["wing"], 1.25, 0.45, dihedral=0.05)
+    wings, wx0, wx1 = slab("wing", wing_poly, 1.35, 0.5, dihedral=0.05)
     for w in wings:
-        w.data.materials.append(paint_wing)
-        objs.append(w)
-    if "strake" in spec:
-        st, _, _ = slab("strake", spec["strake"], 0.5, 0.3)
-        for s_ in st:
-            s_.data.materials.append(paint_wing)
-    if "canard" in spec:
-        cn, _, _ = slab("canard", spec["canard"], 0.4, 0.25)
-        for s_ in cn:
-            s_.data.materials.append(paint_wing)
-    if "nacelle" in spec:
-        pass
-    tl, _, _ = slab("tail", spec["tail"], 0.55, 0.28, dihedral=0.0)
+        w.data.materials.append(paint)
+        bevel(w, 0.05)
+    tl, _, _ = slab("tail", tail_poly, 0.6, 0.3)
     for tt in tl:
         tt.data.materials.append(paint)
+        bevel(tt, 0.03)
     f = fin(spec["tail"], y1)
     f.data.materials.append(paint)
+    bevel(f, 0.025)
     c = canopy(spec["canopy"], spec["body"])
     c.data.materials.append(glass_mat())
+    cxs = [p[0] for p in spec["canopy"]]
+    cys = [p[1] for p in spec["canopy"]]
+    ccy = (max(cys) + min(cys)) / 2.0
+    cw = interp_w(spec["body"], ccy)
+    dark = lin("#1b1f24")
+    # kokpit cercevesi: sirt + 2 enine
+    cyl("cf_spine", 0, ccy, cw * 0.62 + max(cxs) * 0.98, 0.14, (max(cys) - min(cys)) * 0.95, dark, rot=(math.radians(-90), 0, 0))
+    for k, yy in enumerate((min(cys) + 0.35 * (max(cys) - min(cys)), min(cys) + 0.7 * (max(cys) - min(cys)))):
+        ww = max(cxs) * 0.88
+        cyl("cf_bar%d" % k, 0, yy, cw * 0.62 + max(cxs) * 0.5, 0.13, ww * 2, dark, rot=(0, math.radians(90), 0))
     if spec.get("prop"):
+        wnose = interp_w(spec["body"], y0 + 2.5)
+        # burun kaportasi halkasi
+        cyl("cowl", 0, y0 + 1.7, wnose * 0.05, wnose * 1.06, 2.6, lin("#252b32"), rough=0.35, metal=0.7)
+        cyl("cowl2", 0, y0 + 3.2, wnose * 0.05, wnose * 1.02, 1.0, base, rough=0.3, metal=0.3).data.materials.clear()
         sp, dc = spinner(spec["body"])
-        sp.data.materials.append(flat_mat("spin", lin("#2c3238"), 0.3))
+        sp.data.materials.append(flat_mat("spin", acc, 0.25))
         dc.data.materials.append(prop_mat())
-        dc.data.materials[0].blend_method = 'BLEND' if hasattr(dc.data.materials[0], "blend_method") else None
-    # kanat isaretleri: ozgun filo amblemi (halka)
+        # egzoz kisaltmalari
+        for sgn in (1, -1):
+            for k in range(3):
+                yy = y0 + 4.0 + k * 1.0
+                ww = interp_w(spec["body"], yy)
+                cyl("ex%d_%d" % (k, sgn), sgn * (ww * 0.86), yy, ww * 0.35, 0.32, 0.9, lin("#4a2e22"), rot=(0, math.radians(90 * sgn), 0), rough=0.7)
+    # kanat topu namlulari (on kenardan cikan)
+    for sgn in (1, -1):
+        for gx in (4.6, 5.9):
+            ly = leading_y(wing_poly, gx)
+            if ly < 90:
+                zz = wing_top_z(gx, 1.35, 0.5, wx0, wx1, 0.05) - 0.5
+                cyl("gun_%d_%d" % (sgn, int(gx * 10)), sgn * gx, ly - 0.5, zz, 0.2, 1.4, lin("#16191d"), rough=0.3, metal=0.8)
+    # filo amblemi: kucuk halka
     my = 17.0
     for sgn in (1, -1):
-        mx = 8.4
-        tz = wing_top_z(mx, 1.25, 0.45, wx0, wx1, 0.05) + 0.03
-        disc("mk_o_%d" % sgn, sgn * mx, my, tz, 2.7, acc)
-        disc("mk_i_%d" % sgn, sgn * mx, my, tz + 0.03, 1.7, lin("#f2eee0"))
-        disc("mk_c_%d" % sgn, sgn * mx, my, tz + 0.06, 0.8, acc)
-    # burun bandi
+        mx = 7.6
+        tz = wing_top_z(mx, 1.35, 0.5, wx0, wx1, 0.05) + 0.03
+        disc("mk_o_%d" % sgn, sgn * mx, my, tz, 1.9, acc)
+        disc("mk_i_%d" % sgn, sgn * mx, my, tz + 0.03, 1.15, lin("#f2eee0"))
+        disc("mk_c_%d" % sgn, sgn * mx, my, tz + 0.06, 0.5, acc)
+    # kuyruk amblemi serit
     return fus
 
 
@@ -379,9 +453,9 @@ def main():
     yy, xx = np.mgrid[0:H, 0:W]
     rng = np.random.default_rng(3)
     sea = np.zeros((H, W, 3), dtype=np.float32)
-    sea[..., 0] = 0.13 + 0.03 * np.sin(xx / 29.0 + yy / 41.0)
-    sea[..., 1] = 0.36 + 0.04 * np.sin(xx / 23.0 - yy / 37.0)
-    sea[..., 2] = 0.42 + 0.04 * np.sin(xx / 31.0 + yy / 19.0)
+    sea[..., 0] = 0.10 + 0.015 * np.sin(xx / 9.0 + yy / 13.0)
+    sea[..., 1] = 0.33 + 0.02 * np.sin(xx / 11.0 - yy / 7.0)
+    sea[..., 2] = 0.40 + 0.02 * np.sin(xx / 8.0 + yy / 15.0)
     sea += (rng.random((H, W, 1)).astype(np.float32) - 0.5) * 0.035
     sheet = np.zeros((H, W, 4), dtype=np.float32)
     for i, px in enumerate(previews):
