@@ -16,6 +16,10 @@ I18n="*res://scripts/i18n.gd"
 Save="*res://scripts/save.gd"
 Audio="*res://scripts/audio.gd"
 
+[audio]
+
+driver/output_latency=45
+
 [display]
 
 window/size/viewport_width=960

@@ -211,6 +211,7 @@ func _process(_d: float) -> void:
 			_want_music = ""
 			music_player.stream = w
 			music_player.play()
+			music_player.stream_paused = paused     # pause sirasinda hazir olduysa duraklatilmis baslasin
 		elif ready:
 			_want_music = ""
 
@@ -326,6 +327,9 @@ func play_music(name: String) -> void:
 	var have: bool = music_cache.has(name)
 	var building: bool = _jobs.has("m:" + name)
 	_mutex.unlock()
+	if not have and not building and not sync_fallback:
+		prebuild_music(name)         # donmamak icin arka planda uret
+		building = true
 	if not have and building:
 		_want_music = name          # arka plan gorevi bitince _process caldirir
 		music_player.stop()

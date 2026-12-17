@@ -58,6 +58,9 @@ func _ready() -> void:
 	ov.set_script(load("res://scripts/overlay.gd"))
 	cl.add_child(ov)
 	Audio.apply_volumes()
+	if Audio.has_method("prebuild_music"):
+		for mn in ["menu", "hangar", "level1", "boss"]:
+			Audio.prebuild_music(mn)
 	hangar_sel = _index_of(Save.selected)
 	go("lang")
 	# hata ayiklama: godot ... -- --boss [bolum] [ucak]  -> dogrudan patron savasi (normal akisi etkilemez)

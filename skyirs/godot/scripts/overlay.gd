@@ -58,7 +58,12 @@ func _draw() -> void:
 			draw_rect(Rect2(0, y, 960, 1), Color(0, 0, 0, 0.18))
 	if show_perf:
 		var fps := 1000.0 / maxf(0.1, frame_ms)
-		draw_rect(Rect2(8, 8, 250, 40), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(8, 8, 250, 56), Color(0, 0, 0, 0.7))
+		var voices := 0
+		for pl in Audio.players:
+			if pl.playing:
+				voices += 1
+		draw_string(ThemeDB.fallback_font, Vector2(14, 58), "ses: %d aktif  gecikme %.0f ms  muzik %s" % [voices, AudioServer.get_output_latency() * 1000.0, "ON" if Audio.music_player.playing else "-"], HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.7, 0.85, 1))
 		var col := Color(0.5, 1, 0.5) if worst_ms < 22.0 else (Color(1, 0.85, 0.3) if worst_ms < 34.0 else Color(1, 0.4, 0.3))
 		draw_string(ThemeDB.fallback_font, Vector2(14, 26), "FPS %d   kare %.1f ms" % [int(round(fps)), frame_ms], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
 		draw_string(ThemeDB.fallback_font, Vector2(14, 42), "en kotu (1 sn): %.1f ms" % worst_ms, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, col)

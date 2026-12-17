@@ -457,7 +457,9 @@ func _tur2_testleri() -> void:
 	# (1) Audio.set_paused
 	ok(au.has_method("set_paused"), "Audio.set_paused var")
 	if au.has_method("set_paused"):
+		au.sync_fallback = true
 		au.play_music("menu")
+		au.sync_fallback = false
 		au.sfx("hit")
 		au.set_paused(true)
 		var sp := false
