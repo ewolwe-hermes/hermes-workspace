@@ -16,10 +16,10 @@ const DIFF_HP := [0.8, 1.0, 1.25]
 const DIFF_FIRE := [1.3, 1.0, 0.8]
 const DIFF_DMG := [0.7, 1.0, 1.3]
 const FX_MAX := 300                      # efekt parcacigi ust siniri
-const PLANE_K := 0.36                    # oyuncu ucagi sprite olcegi (64 px -> ~23 dunya = 46 ekran px)
-const ENEMY_K := 0.4                     # dusman ucak
-const BOSS_K := 0.8
-const GROUND_K := 0.42
+const PLANE_K := 0.33                    # oyuncu ucagi sprite olcegi (64 px -> ~23 dunya = 46 ekran px)
+const ENEMY_K := 0.36                    # dusman ucak
+const BOSS_K := 0.64
+const GROUND_K := 0.38
 const CLEAR_CENTER := 80                 # patron patlamasi bitti, ortaya gelis baslar
 const CLEAR_LAUNCH := 130                # hizlanip yukari kalkis baslar
 const CLEAR_END := 250                   # level_cleared sinyali
@@ -401,9 +401,9 @@ func _spawn_enemy(id: String, x: float, mv: String) -> void:
 
 func _enemy_radius(e: Dictionary) -> float:
 	match e["kind"]:
-		"boss": return 30.0          # sprite 80-93 dunya px: yaricap ~yuzde 32-37 (eskiden 22: kanatlardan mermi geciyordu)
-		"ground": return 7.6
-		_: return 8.0 if e["id"] != "e_bomber" else 12.0
+		"boss": return 24.0          # sprite 80-93 dunya px: yaricap ~yuzde 32-37 (eskiden 22: kanatlardan mermi geciyordu)
+		"ground": return 6.9
+		_: return 7.2 if e["id"] != "e_bomber" else 10.8
 
 func _enemies_step() -> void:
 	var scrollv := float(lv.get("scrollSpeed", 1.0)) * 1.1 * smul
@@ -844,7 +844,8 @@ func _smoke(x: float, y: float, r: float, grow: float, life: int, up: float, del
 	_addfx({"k": "smoke", "x": x, "y": y, "vx": frng.randf_range(-0.25, 0.25), "vy": -up, "r": r, "gr": grow * 0.08, "age": -delay, "life": life})
 
 ## cok katmanli patlama: cekirdek flas + ates topu + duman + enkaz + sok dalgasi
-func _explode(x: float, y: float, size: float, big: bool, delay := 0, light := false) -> void:
+func _explode(x: float, y: float, size_in: float, big: bool, delay := 0, light := false) -> void:
+	var size := size_in * 0.8     # gorsel biraz kucuk
 	_addfx({"k": "boom", "x": x, "y": y, "age": -delay, "life": int(18.0 + size * 0.8), "size": size}, true)
 	if size >= 9.0:
 		_addfx({"k": "ring", "x": x, "y": y, "age": -delay, "life": int(14.0 + size * 0.5), "size": size * 2.2, "col": Color(1, 0.85, 0.55), "wd": 2.0 if big else 1.2})

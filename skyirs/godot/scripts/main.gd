@@ -41,6 +41,7 @@ var audio_paused := false       # Audio.set_paused son verilen deger
 var bomb_guard := false         # duraklatmadan donuste kol B (bomba) kazara tetiklenmesin
 var message_t := 0.0
 var auto_log := []
+var warm: Node2D = null
 var guard_frame := -1           # gecis karesinde ayni tusun ikinci kez islenmesini engeller
 var prebuild_queue := []
 var prebuild_wait := 0
@@ -57,6 +58,13 @@ func _ready() -> void:
 	var ov := Node2D.new()
 	ov.set_script(load("res://scripts/overlay.gd"))
 	cl.add_child(ov)
+	# isinma: ilk-kullanim masraflarini (doku, yazi glifi, cizim durumu) acilista gorunmez cizimle ode
+	var wcl := CanvasLayer.new()
+	wcl.layer = 99
+	add_child(wcl)
+	warm = Node2D.new()
+	warm.set_script(load("res://scripts/warmup.gd"))
+	wcl.add_child(warm)
 	Audio.apply_volumes()
 	if Audio.has_method("prebuild_music"):
 		for mn in ["menu", "hangar", "level1", "boss"]:
@@ -74,6 +82,7 @@ func _ready() -> void:
 			Settings.muted = true
 			Settings.shake = false
 			Audio.apply_volumes()
+		await get_tree().create_timer(1.6).timeout     # isinma bitsin
 		carry = {"score": 0, "continues": 3, "wl": 3, "gauge": 100.0}
 		start_level(lvl)
 		game.ev_i = game.events.size()
