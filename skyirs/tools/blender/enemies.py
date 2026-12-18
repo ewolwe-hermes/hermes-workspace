@@ -1,5 +1,5 @@
 """Skyirs: 'Vantor Sendikasi' DUSMAN UCAKLARI + PATRONLAR (OZGUN modeller, gercek sinif olculerine gore) -> ustten sprite.
-Kullanim: tools/blender/run_blender.sh tools/blender/enemies.py [cikti_klasoru] [id ...] [--no-sheet] [--no-prev]
+Kullanim: tools/blender/run_blender.sh tools/blender/enemies.py [cikti_klasoru] [id ...] [--no-sheet] [--no-prev] [--sheet-only]
 Cikti (varsayilan blender_out/enemies/): <id>.png (seffaf), <id>_hasar.png (yaralanmis), enemies_manifest.json, sheet.jpg
 Koordinat: y = burundan geriye metre, x = sag, z = yukari. Kamera ortografik, 17 derece egim, ust-soldan gunes (aircraft.py ile ayni).
 Olcek: ucaklar 19.69 px/m (256 px = 13 m, oyuncu standardi); 30 m ustu ucaklar ve patronlar daha kucuk px/m (manifest'te)."""
@@ -584,6 +584,310 @@ def build_saldiri(P):
                      ("hole", (3.4, 9.0, wg.top(3.4, .6) + .02), .26)])
 
 
+def nacelle(P, x, y0, y1, r, z, mat=None, prop=None, blades=4, intake=False, spin_mat=None):
+    """Motor nacelle (burun y0, kuyruk y1). prop=yaricap -> pervane + spinner; intake=True -> onde koyu hava girisi."""
+    L = y1 - y0
+    f = .9 if intake else .35
+    S = [(y0, r * f, r * f, -r * f, 2.2), (y0 + L * .12, r * .92, r * .92, -r * .92, 2.2), (y0 + L * .4, r, r, -r, 2.2),
+         (y0 + L * .85, r * .82, r * .82, -r * .82, 2.2), (y1, r * .42, r * .42, -r * .42, 2.2)]
+    body("nac", S, mat or P.hull2, x=x, z=z)
+    if intake:
+        cyl("lip", (x, y0, z), (x, y0 + .12, z), r * .86, P.dark, seg=16, smooth=False)
+    if prop:
+        cyl("spin", (x, y0, z), (x, y0 - r * .9, z), r * .42, spin_mat or P.orange, r1=.04, seg=14)
+        prop_y((x, y0 - .35, z), prop, P, blades=blades)
+
+
+def wing_hex(wg, x, c, r, P, sg=(1, -1)):
+    for s in sg:
+        hexagon((s * x, wg.y_at(x, c)), r, wg.top(x, c) + .01, P)
+
+
+# ---- 1) Bombardiman: Tu-95MS / B-52 sinifi, 4 motor turboprop, 35 derece sapma ----
+def build_bombardiman(P):
+    F = [(0.3, .08, .08, -.08, 2), (1.5, .7, .8, -.7, 2.2), (4, 1.25, 1.5, -1.25, 2.3), (8, 1.6, 1.9, -1.6, 2.4),
+         (25, 1.65, 2.0, -1.7, 2.4), (36, 1.4, 1.7, -1.4, 2.3), (44, .85, 1.05, -.8, 2.2), (48, .38, .55, -.4, 2.2), (49.5, .22, .34, -.26, 2.2)]
+    body("fus", F, P.hull)
+    ell("noseglass", (0, 1.9, .05), (.78, 1.5, .6), P.glass)
+    ell("canopy", (0, 5.6, 1.45), (1.0, 1.7, .55), P.glass)
+    ell("spine", (0, 14, 1.9), (.55, 7, .25), P.hull)
+    wg = Wg([(1.5, 14.9, 24.5), (8, 19.5, 26.8), (15, 23.8, 29.3), (25.5, 30.3, 32.9)], tc=.12, dih=0.0, z0=-.4)
+    wing("wing", wg, P.hull, joined=True)
+    wing("wsA", wg, P.orange, xr=(21.5, 25.5), infl=.02)
+    wing("wsB", wg, P.orange, xr=(15.8, 16.5), infl=.02)
+    for x in (6.8, 12.9):
+        le, te = wg.le_te(x)
+        for sg in (1, -1):
+            nacelle(P, sg * x, le - 3.2, te + (4.6 if x < 10 else 1.6), 1.0, -.35, prop=2.8, blades=6)
+    tp = Wg([(0.8, 42.6, 46.9), (8.0, 46.1, 48.6)], tc=.06, dih=0, z0=.3)
+    wing("tail", tp, P.hull2, joined=True)
+    wing("tailstripe", tp, P.orange, xr=(6.6, 8.0), infl=.02)
+    fin("fin", [(36.5, 1.4), (47, 1.4), (48.0, 7.6), (43, 7.9)], .3, P.hull, z0=1.2)
+    fin("finstripe", [(43.2, 3.4), (47.4, 3.4), (47.7, 7.4), (44.6, 7.6)], .34, P.orange, z0=3.4, bev=0)
+    ell("tailturret", (0, 49.3, .1), (.35, .8, .3), P.dark)
+    band("fb1", F, 17.2, 18.4, P.orange)
+    band("fb2", F, 34.0, 34.8, P.red)
+    wing_hex(wg, 9.9, .55, 1.5, P)
+    hexagon((0, 22.5), 1.1, 2.0, P)
+    return dict(dmg=[("hole", (-10.2, wg.y_at(10.2, .6), wg.top(10.2, .6) + .02), .8),
+                     ("smoke", (-6.8, 26.5, -.1), 7, dict(r0=1.1, drift=(-.1, .95))), ("fire", (-6.8, 25.0, .0), .9),
+                     ("smoke", (12.9, 29.0, .0), 5, dict(r0=.9, drift=(.15, .95))),
+                     ("hole", (17.5, wg.y_at(17.5, .5), wg.top(17.5, .5) + .02), .6), ("fire", (-12.9, 27.0, .0), .6)])
+
+
+# ---- 2) Saldiri helikopteri: AH-64 / Mi-24 sinifi ----
+def blur_rotor(c, r, P, blades=4, ang0=20.0):
+    cyl("rdisc", (c[0], c[1], c[2] - .02), (c[0], c[1], c[2] + .02), r, alpha("#9aa2a8", .028), seg=64, smooth=False)
+    ghost = alpha("#2a2d31", .09, 0.9)
+    main = alpha("#23262a", .42, 0.9)
+    for off, m in ((0, main), (-8, ghost), (8, ghost), (-16, ghost), (16, ghost)):
+        for i in range(blades):
+            a = math.radians(ang0 + off + 360 * i / blades)
+            ex, ey = c[0] + r * math.cos(a), c[1] + r * math.sin(a)
+            box("blade", ((c[0] + ex) / 2, (c[1] + ey) / 2, c[2]), (r, .30, .04), m, rz=-math.degrees(a), bev=0)
+    ell("hub", (c[0], c[1], c[2] + .05), (.55, .55, .35), P.hull2)
+
+
+def build_helikopter(P):
+    F = [(0.6, .06, .1, -.1, 2), (1.6, .5, .55, -.45, 2.2), (3.2, .9, .9, -.7, 2.3), (5.5, 1.0, 1.15, -.8, 2.4), (8.0, .95, 1.2, -.8, 2.4),
+         (10.5, .65, .95, -.55, 2.3), (12.5, .38, .6, -.34, 2.2), (15.0, .3, .5, -.28, 2.1), (17.0, .24, .4, -.22, 2.1), (17.7, .16, .34, -.18, 2.1)]
+    body("fus", F, P.hull)
+    ell("sens", (0, 1.0, .22), (.3, .6, .3), P.dark)
+    cyl("chin", (0, 2.2, -.52), (0, .5, -.52), .07, P.metal, seg=8)
+    ell("cg", (0, 2.6, .78), (.45, 1.0, .3), P.glass)
+    ell("cp", (0, 4.4, 1.02), (.52, 1.25, .38), P.glass)
+    for sg in (1, -1):
+        body("eng", [(5.2, .1, .1, -.1, 2), (6.0, .5, .5, -.5, 2.2), (9.0, .5, .5, -.5, 2.2), (11.8, .25, .3, -.25, 2)], P.hull2, x=sg * .95, z=.95)
+        nozzle((sg * .95, 11.7, .95), .22, .5, P)
+        hexagon((sg * .95, 8.2), .42, 1.42, P)
+        # kisa kanat + roket kapsulu + fuze rayi
+        cyl("rpod", (sg * 2.9, 4.9, .0), (sg * 2.9, 7.9, .0), .27, P.hull2, seg=12)
+        cyl("rpn", (sg * 2.9, 4.6, .0), (sg * 2.9, 4.9, .0), .03, P.dark, r1=.27, seg=12)
+        missile((sg * 1.95, 6.3, -.12), P, 2.4, .09)
+        missile((sg * 1.55, 6.3, -.12), P, 2.4, .09)
+    wg = Wg([(0.7, 5.6, 7.7), (3.2, 5.8, 7.4)], tc=.10, dih=0, z0=.25)
+    wing("stub", wg, P.hull, joined=True)
+    wing("stubstripe", wg, P.orange, xr=(2.5, 3.2), infl=.02)
+    tp = Wg([(0.3, 15.3, 16.6), (2.2, 15.7, 16.7)], tc=.05, dih=0, z0=.55)
+    wing("stab", tp, P.hull2, joined=True)
+    fin("fin", [(14.3, .22), (17.4, .3), (17.9, 2.9), (16.0, 3.0)], .12, P.hull, z0=.2)
+    fin("finstripe", [(16.2, 1.5), (17.5, 1.5), (17.8, 2.8), (16.6, 2.9)], .14, P.orange, z0=1.5, bev=0)
+    band("bb", F, 13.2, 13.9, P.orange)
+    cyl("trd", (.2, 17.3, 2.0), (.3, 17.3, 2.0), 1.35, alpha("#9aa2a8", .22), seg=30, smooth=False)
+    cyl("trb", (.28, 17.3, .7), (.28, 17.3, 3.3), .04, P.dark, seg=6)
+    cyl("trb2", (.28, 16.0, 2.0), (.28, 18.6, 2.0), .04, P.dark, seg=6)
+    cyl("mast", (0, 6.6, 1.0), (0, 6.6, 2.0), .17, P.metal, seg=10)
+    blur_rotor((0, 6.6, 2.15), 7.3, P)
+    return dict(dmg=[("smoke", (.95, 10.5, 1.4), 7, dict(r0=.65, drift=(.2, .95))), ("fire", (.95, 9.6, 1.3), .45),
+                     ("hole", (-1.6, 6.4, wg.top(1.6, .5) + .02), .3), ("smoke", (0, 15.0, .6), 5, dict(r0=.45, drift=(-.2, .95))),
+                     ("fire", (0, 14.2, .5), .3)])
+
+
+# ---- 3) IHA: ucan kanat silahli (S-70 Okhotnik / X-47B sinifi) ----
+def build_iha(P):
+    F = [(0.8, .05, .05, -.05, 2), (2.2, .55, .5, -.25, 2.3), (5, 1.0, .8, -.32, 2.4), (9, .95, .7, -.32, 2.4), (12.5, .6, .35, -.22, 2.3), (13.7, .4, .22, -.16, 2.2)]
+    body("fus", F, P.hull)
+    wg = Wg([(0.6, 1.2, 13.4), (3.0, 3.2, 13.3), (9.5, 10.4, 12.4)], tc=.10, dih=-1.0, z0=-.05)
+    wing("wing", wg, P.hull, joined=True)
+    wing("wsA", wg, P.orange, xr=(7.6, 8.4), infl=.02)
+    wing("wsB", wg, P.orange, xr=(9.0, 9.5), infl=.02)
+    ell("intake", (0, 2.9, .5), (.55, .38, .18), P.dark)
+    ell("dome", (0, 6.6, .75), (.5, .8, .22), P.light)
+    box("exh", (0, 13.6, .0), (1.7, .5, .2), P.noz, bev=0)
+    band("fb", F, 8.6, 9.3, P.orange)
+    wing_hex(wg, 5.4, .5, .9, P)
+    for sg in (1, -1):
+        for x in (3.9, 6.6):
+            le = wg.le_te(x)[0]
+            box("pyl", (sg * x, le + .9, -.28), (.12, 1.6, .2), P.hull2, bev=0)
+            missile((sg * x, le - .6, -.32), P, 2.7, .22)
+        ell("bomb", (sg * 1.7, wg.le_te(1.7)[0] + 1.2, -.38), (.3, 1.5, .3), P.light)
+    return dict(dmg=[("hole", (-5.8, wg.y_at(5.8, .55), wg.top(5.8, .55) + .02), .45), ("smoke", (-.4, 12.6, .3), 6, dict(r0=.6, drift=(-.15, .95))),
+                     ("fire", (-.3, 12.0, .3), .45), ("hole", (3.5, wg.y_at(3.5, .5), wg.top(3.5, .5) + .02), .3),
+                     ("smoke", (7.5, 11.3, .0), 4, dict(r0=.45, drift=(.2, .9)))])
+
+
+# ---- 4) Nakliye: C-130 / An-12 sinifi, 4 turboprop, yuksek kanat, T-kuyruk ----
+def build_nakliye(P):
+    F = [(0.3, .1, .2, -.2, 2), (1.6, .9, 1.1, -.8, 2.2), (3.6, 1.6, 1.8, -1.3, 2.3), (7, 1.95, 2.15, -1.65, 2.4),
+         (22, 1.95, 2.2, -1.7, 2.4), (25.5, 1.55, 1.9, -1.2, 2.3), (29, .8, 1.45, -.5, 2.2), (31.4, .4, 1.2, -.3, 2.1)]
+    body("fus", F, P.hull)
+    ell("canopy", (0, 2.7, 1.5), (1.05, 1.7, .5), P.glass)
+    cyl("probe", (0, 0.0, .1), (0, .8, .1), .04, P.metal, r1=.06, seg=8)
+    wg = Wg([(1.9, 10.0, 14.9), (5.9, 10.2, 14.7), (11.7, 10.5, 14.4), (20.2, 11.4, 14.2)], tc=.14, dih=1.0, z0=1.8)
+    wing("wing", wg, P.hull, joined=True)
+    wing("wsA", wg, P.orange, xr=(17.6, 20.2), infl=.02)
+    wing("wsB", wg, P.orange, xr=(9.9, 10.2), infl=.02)
+    for x in (5.9, 11.7):
+        le, te = wg.le_te(x)
+        for sg in (1, -1):
+            nacelle(P, sg * x, le - 3.6, te + .7, .74, 1.55, prop=2.15, blades=4)
+    tp = Wg([(0.6, 27.5, 30.4), (7.0, 28.4, 30.9)], tc=.06, dih=0, z0=5.2)
+    wing("tail", tp, P.hull2, joined=True)
+    fin("fin", [(21.5, 2.0), (30.2, 2.0), (30.9, 5.3), (26.8, 5.5)], .3, P.hull, z0=1.9)
+    fin("finstripe", [(27.4, 3.2), (30.4, 3.2), (30.7, 5.2), (28.2, 5.4)], .34, P.orange, z0=3.2, bev=0)
+    box("ramp", (0, 29.2, .55), (2.0, 3.6, .1), P.hull2, bev=0)
+    band("fb1", F, 15.8, 16.8, P.orange)
+    band("fb2", F, 24.0, 24.5, P.red)
+    wing_hex(wg, 8.7 + .0, .55, .0 + .9, P)
+    wing_hex(wg, 15.5, .55, 1.0, P)
+    return dict(dmg=[("hole", (-9.0, wg.y_at(9.0, .55), wg.top(9.0, .55) + .02), .6),
+                     ("smoke", (-11.7, 13.5, 1.6), 7, dict(r0=.9, drift=(-.15, .95))), ("fire", (-11.7, 12.5, 1.6), .7),
+                     ("smoke", (5.9, 14.0, 1.6), 4, dict(r0=.7, drift=(.1, .95))), ("hole", (15.8, wg.y_at(15.8, .5), wg.top(15.8, .5) + .02), .5)])
+
+
+# ---- 5) PATRON b1_demirkanat: Tu-160 / B-1B sinifi agir bombardiman (boss olcegi) ----
+def build_b1(P):
+    F = [(0.3, .08, .08, -.08, 2), (2, .8, .8, -.6, 2.2), (6, 1.5, 1.4, -1.1, 2.3), (12, 2.2, 1.8, -1.5, 2.4), (18, 2.5, 2.0, -1.7, 2.4),
+         (34, 2.5, 2.0, -1.7, 2.4), (44, 2.0, 1.8, -1.4, 2.3), (52, 1.0, 1.2, -.8, 2.2), (54, .6, .8, -.5, 2.1)]
+    body("fus", F, P.hull)
+    ell("canopy", (0, 6.4, 1.3), (1.05, 2.5, .6), P.glass)
+    ell("spine", (0, 30, 1.9), (.9, 12, .3), P.hull)
+    wg = Wg([(2.4, 17.5, 41.0), (8.5, 27.0, 43.0), (9.5, 28.2, 43.2), (26, 41.5, 46.5)], tc=.09, dih=-1.5, z0=-.1)
+    wing("wing", wg, P.hull, joined=True)
+    wing("wsA", wg, P.orange, xr=(20, 22.2), infl=.03)
+    wing("wsB", wg, P.orange, xr=(24.4, 26), infl=.03)
+    for x in (4.45, 6.75):
+        for sg in (1, -1):
+            nacelle(P, sg * x, 23.2 + (x - 4.45) * 1.8, 45.2, 1.05, -.7, intake=True)
+            nozzle((sg * x, 45.0, -.7), .85, .9, P)
+    tp = Wg([(1.0, 46.0, 51.5), (8.5, 50.0, 53.5)], tc=.05, dih=0, z0=.2)
+    wing("tail", tp, P.hull2, joined=True)
+    wing("tailstripe", tp, P.orange, xr=(7.0, 8.5), infl=.02)
+    fin("fin", [(37, 1.8), (50.5, 1.8), (52.5, 8.0), (46, 8.4)], .36, P.hull, z0=1.6)
+    fin("finstripe", [(46.5, 4.6), (51.2, 4.6), (52.2, 7.8), (47.8, 8.1)], .4, P.orange, z0=4.6, bev=0)
+    turret((0, 25.0, 2.0), 1.5, P, ang=90)
+    turret((0, 38.5, 2.0), 1.3, P, ang=-90)
+    turret((0, 52.8, .6), 1.0, P, ang=-90, blen=2.4)
+    for sg in (1, -1):
+        for x, yy in ((12.5, 36.0), (18.5, 40.5)):
+            cyl("pod", (sg * x, yy, -.7), (sg * x, yy + 9, -.7), .45, P.hull2, seg=12)
+            cyl("podn", (sg * x, yy - 1.5, -.7), (sg * x, yy, -.7), .02, P.dark, r1=.45, seg=12)
+            cyl("podg", (sg * x, yy + 4, -.5), (sg * x, yy + 4, -.1), .09, P.dark, seg=6)
+    band("fb1", F, 20.5, 22.0, P.orange)
+    band("fb2", F, 41.0, 42.5, P.red)
+    wing_hex(wg, 14.5, .5, 3.0, P)
+    hexagon((0, 12.8), 1.6, 1.84, P)
+    return dict(dmg=[("hole", (-15.5, wg.y_at(15.5, .5), wg.top(15.5, .5) + .02), 1.2),
+                     ("smoke", (-6.75, 41.0, 0), 4, dict(r0=.8, drift=(-.1, .8))), ("fire", (-6.75, 42.5, .1), 1.1),
+                     ("smoke", (6.75, 41.5, 0), 3, dict(r0=.7, drift=(.15, .8))), ("hole", (20.5, wg.y_at(20.5, .55), wg.top(20.5, .55) + .02), 1.0),
+                     ("fire", (-21.0, 44.0, .1), .9), ("hole", (0.5, 33.0, 2.15), 1.0)])
+
+
+# ---- 6) PATRON b2_kaleavcisi: zirhli gunship (AC-130 sinifi, boss olcegi, H-kuyruk) ----
+def build_b2(P):
+    F = [(0.3, .15, .2, -.2, 2), (2, 1.2, 1.5, -1.0, 2.2), (5, 2.2, 2.5, -1.8, 2.4), (9, 2.6, 2.8, -2.1, 2.5), (27, 2.6, 2.8, -2.1, 2.5),
+         (31, 2.2, 2.5, -1.5, 2.4), (35, 1.2, 2.0, -.6, 2.3), (38, .6, 1.6, -.3, 2.1)]
+    body("fus", F, P.hull)
+    ell("canopy", (0, 3.7, 2.1), (1.4, 2.0, .7), P.glass)
+    wg = Wg([(2.4, 11.5, 18.5), (8, 11.8, 18.2), (14.5, 12.4, 17.9), (24.2, 13.5, 17.6)], tc=.15, dih=.8, z0=2.0)
+    wing("wing", wg, P.hull, joined=True)
+    wing("wsA", wg, P.orange, xr=(20.0, 24.2), infl=.03)
+    wing("wsB", wg, P.orange, xr=(10.0, 10.5), infl=.03)
+    for x in (7.4, 14.6):
+        le, te = wg.le_te(x)
+        for sg in (1, -1):
+            nacelle(P, sg * x, le - 4.2, te + .8, 1.2, 1.5, mat=P.hull2, prop=2.75, blades=5)
+    tp = Wg([(0.8, 32.2, 37.0), (8.4, 33.2, 37.3)], tc=.07, dih=0, z0=3.6)
+    wing("tail", tp, P.hull2, joined=True)
+    for sg in (1, -1):
+        fin("fin", [(32.0, 3.5), (37.3, 3.5), (37.9, 8.2), (34.2, 8.4)], .34, P.hull, x=sg * 8.4, z0=3.4)
+        fin("finstripe", [(34.4, 5.4), (37.5, 5.4), (37.8, 8.0), (35.2, 8.2)], .38, P.orange, x=sg * 8.4, z0=5.4, bev=0)
+        cyl("tipp", (sg * 24.2, 12.0, 2.0), (sg * 24.2, 18.0, 2.0), .42, P.hull2, r1=.3, seg=12)
+    fin("cfin", [(30.5, 2.5), (36.6, 2.5), (37.3, 6.2), (33.5, 6.4)], .3, P.hull, z0=2.5)
+    # sol sponson: agir toplar (yan ates), sag: hafif roket kapsullari
+    for y, r in ((20.8, .9), (25.2, 1.15), (29.2, .9)):
+        box("sponL", (-3.2, y, .1), (1.2, 4.2, 1.6), P.hull2)
+        turret((-3.6, y, .9), r, P, ang=180, barrels=2 if r > 1 else 1, blen=r * 3.4)
+    for y in (21.5, 27.0):
+        box("sponR", (3.2, y, .1), (1.2, 4.0, 1.6), P.hull2)
+        turret((3.6, y, .9), .8, P, ang=0, barrels=3, blen=2.4)
+    box("plateA", (0, 14.5, 2.84), (2.0, 5.2, .16), P.hull2)
+    box("plateB", (0, 22.5, 2.84), (2.0, 3.6, .16), P.hull2)
+    turret((0, 7.4, 2.7), 1.0, P, ang=90)
+    turret((0, 32.2, 2.1), 1.0, P, ang=-90)
+    for sg in (1, -1):
+        for x in (19.0, 21.8):
+            cyl("rkt", (sg * x, 9.0, 1.0), (sg * x, 14.5, 1.0), .38, P.hull2, seg=12)
+            cyl("rktn", (sg * x, 8.6, 1.0), (sg * x, 9.0, 1.0), .03, P.dark, r1=.38, seg=12)
+    band("fb1", F, 19.4, 20.8, P.orange)
+    band("fb2", F, 31.5, 32.4, P.red)
+    wing_hex(wg, 11.0, .55, 1.4, P)
+    wing_hex(wg, 18.0, .55, 1.7, P)
+    return dict(dmg=[("hole", (-18.0, wg.y_at(18.0, .5), wg.top(18.0, .5) + .02), 1.1),
+                     ("smoke", (-14.6, 17.5, 1.8), 8, dict(r0=1.4, drift=(-.15, .95))), ("fire", (-14.6, 16.2, 1.8), 1.0),
+                     ("smoke", (7.4, 18.8, 1.8), 6, dict(r0=1.1, drift=(.15, .95))), ("hole", (11.0, wg.y_at(11.0, .6), wg.top(11.0, .6) + .02), .9),
+                     ("fire", (0.4, 26.0, 2.9), .8), ("smoke", (-5.0, 22.0, 1.0), 4, dict(r0=1.0, drift=(-.3, .9)))])
+
+
+# ---- 7) PATRON b3_sonkale: ucan kale (ozgun fantezi platform), merkez reaktor, taretler ----
+def hexpts(c, r, rot=0.0):
+    return [(c[0] + r * math.cos(math.radians(60 * i + rot)), c[1] + r * math.sin(math.radians(60 * i + rot))) for i in range(6)]
+
+
+def build_b3(P):
+    half = [(0, 0), (9, 4), (20, 12), (31, 26), (35, 38), (35, 68), (31, 82), (20, 90), (10, 92), (0, 92)]
+    outl = half + [(-x, y) for x, y in reversed(half[1:-1])]
+
+    def sc(k, c=(0, 46)):
+        return [(c[0] + (p[0] - c[0]) * k, c[1] + (p[1] - c[1]) * k) for p in outl]
+    prism("keel", sc(.97), -3.0, -1.0, P.hull2)
+    prism("hull", outl, -1.0, 0.0, P.hull)
+    prism("rim", sc(.93), 0.0, 1.0, P.orange)
+    prism("deck", sc(.87), 0.0, 1.8, P.hull2)
+    prism("deck2", sc(.74, (0, 50)), 1.8, 2.1, P.hull)
+    # komuta kulesi
+    prism("bridge", [(-5, 12), (5, 12), (8, 26), (-8, 26)], 2.1, 5.6, P.hull)
+    box("bglass", (0, 14.2, 5.2), (7.0, 1.6, 1.2), P.glass, bev=0)
+    box("bglass2", (0, 24, 5.8), (9.0, 1.2, .5), P.dark, bev=0)
+    # merkez reaktor
+    prism("rxA", hexpts((0, 52), 12), 2.1, 3.6, P.hull)
+    prism("rxB", hexpts((0, 52), 9.4, 30), 3.6, 4.4, P.dark)
+    prism("rxS", hexpts((0, 52), 11.2), 3.6, 3.75, P.orange)
+    cyl("core", (0, 52, 4.4), (0, 52, 6.2), 5.8, flat("#ff8a30", .4, 0, emit=7.0), r1=4.6, seg=32)
+    cyl("core2", (0, 52, 6.2), (0, 52, 6.6), 3.0, flat("#ffe2a0", .4, 0, emit=14.0), seg=24)
+    for i in range(6):
+        a = math.radians(60 * i + 30)
+        ex, ey = 52 * 0 + 8.0 * math.cos(a), 52 + 8.0 * math.sin(a)
+        box("spoke", (ex * 1.0, ey, 4.5), (1.3, 5.0, .5), P.metal, rz=-math.degrees(a) + 90, bev=0)
+    # yan kollar + motor podlari
+    for sg in (1, -1):
+        box("arm", (sg * 37.5, 52, -.3), (14, 15, 2.4), P.hull2)
+        box("armb", (sg * 36.5, 52, .95), (13, 11, .5), P.hull)
+        box("armst", (sg * 33.0, 52, 1.3), (1.3, 11, .3), P.orange, bev=0)
+        body("pod", [(26, 1, 1, -1, 2), (31, 3.6, 3.5, -3.5, 2.3), (56, 4.3, 4.0, -4.0, 2.3), (82, 3.2, 3.0, -3.0, 2.2), (88, 1.8, 1.8, -1.8, 2.2)],
+             P.hull, x=sg * 45, z=0.0)
+        cyl("podlip", (sg * 45, 28.3, 0), (sg * 45, 28.6, 0), 3.0, P.dark, seg=20, smooth=False)
+        nozzle((sg * 45, 87.5, 0), 2.1, 2.6, P)
+        cyl("glow", (sg * 45, 89.9, 0), (sg * 45, 90.1, 0), 1.6, flat("#ff7a2a", .4, 0, emit=8.0), seg=18)
+        band("podb", [(26, 1, 1, -1, 2), (31, 3.6, 3.5, -3.5, 2.3), (56, 4.3, 4.0, -4.0, 2.3), (82, 3.2, 3.0, -3.0, 2.2), (88, 1.8, 1.8, -1.8, 2.2)],
+             40, 43, P.orange, x=sg * 45, infl=.05)
+        turret((sg * 45, 62, 3.9), 1.7, P, ang=90, barrels=2, blen=4.5)
+        turret((sg * 45, 38, 3.4), 1.5, P, ang=90, barrels=2, blen=4.0)
+    # arka itici bloklari
+    for x in (-13, 0, 13):
+        box("tb", (x, 91.5, -.2), (8, 3, 3), P.hull2)
+        nozzle((x, 92.8, -.2), 2.6, 2.2, P)
+        cyl("tglow", (x, 94.9, -.2), (x, 95.1, -.2), 2.0, flat("#ff7a2a", .4, 0, emit=8.0), seg=20)
+    # agir taretler
+    for (x, y, r, a) in ((-16, 30, 2.8, 90), (16, 30, 2.8, 90), (-21, 70, 2.8, 90), (21, 70, 2.8, 90), (0, 82, 2.6, -90), (0, 36, 2.4, 90)):
+        turret((x, y, 2.1), r, P, ang=a, barrels=2, blen=r * 3.2)
+    for (x, y) in ((-24, 44), (24, 44), (-24, 56), (24, 56), (-14, 66), (14, 66), (-11, 20), (11, 20)):
+        turret((x, y, 1.8), 1.25, P, ang=90, barrels=1, blen=3.0)
+    # fuze rampalari
+    for sg in (1, -1):
+        for y in (38, 46, 62):
+            box("vls", (sg * 18, y, 2.2), (3.2, 5.2, .8), P.dark)
+            for k in range(3):
+                box("vlt", (sg * 18 + (k - 1) * 0.9, y, 2.65), (.55, 4.2, .12), P.metal, bev=0)
+    hexagon((0, 76), 6.5, 2.15, P)
+    cyl("mast", (0, 18, 5.6), (0, 18, 9.5), .22, P.metal, seg=8)
+    return dict(dmg=[("hole", (-12, 70, 2.2), 3.2), ("hole", (14, 22, 2.2), 2.4), ("hole", (24, 52, 1.1), 2.4),
+                     ("smoke", (-6, 58, 4.5), 6, dict(r0=1.7, drift=(-.1, .9))), ("fire", (-4, 56, 4.5), 3.0),
+                     ("smoke", (-45, 70, 4), 5, dict(r0=1.4, drift=(-.1, .95))), ("fire", (-45, 66, 3.8), 2.0),
+                     ("smoke", (22, 28, 2.5), 4, dict(r0=1.3, drift=(.2, .9))), ("fire", (-18, 74, 2.3), 2.0)])
+
+
 # ================================================================ KAYIT / ANA
 # id: (fn, gercek sinif, ppm, ext_w_m, ext_h_m, yc, hit_r_m, hp, puan, ates deseni, kaynaklar)
 ENEMIES = {}
@@ -603,6 +907,37 @@ reg("e_avci", build_avci, "MiG-21 / Mirage III sinifi hafif savunma avcisi (delt
     "2 atimlik kisa ani vurus + hedefe kilitli tekli fuze; dalis yaparken 3'lu tarama", 0.30, "Hafif Savunma Avcisi", [])
 reg("e_saldiri", build_saldiri, "Su-25 / A-10 sinifi yer saldiri jeti (cift motor, duz kanat)", PPM_STD, 14.8, 15.8, 7.9, 4.6, 8, 300,
     "genis 5'li roket yelpazesi + 2 top yan yana seri; yavas ilerler", 0.30, "Yer Saldiri Jeti", [])
+
+
+def fit(canvas, ew, eh):
+    """Kanvas px'e sigan (1.08 pay) px/m; canvas_of tam 'canvas' verir."""
+    return math.floor(canvas / (1.08 * max(ew, eh)) * 1000) / 1000.0
+
+
+SRC_BMB = ["https://en.wikipedia.org/wiki/Tupolev_Tu-95", "https://aerospaceweb.org/aircraft/bomber/tu95/"]
+reg("e_bombardiman", build_bombardiman, "Tu-95MS / B-52 sinifi stratejik bombardiman (4 turboprop, 35 derece sapma; gercek 49.5 x 51.1 m)",
+    fit(384, 51.1, 49.5), 51.1, 49.5, 24.9, 8.0, 30, 900, "ardisik 4'lu bomba/fuze yagmuru + kuyruk topundan geriye dogru tarama; cok yavas", 0.12,
+    "Agir Bombardiman", SRC_BMB)
+reg("e_helikopter", build_helikopter, "AH-64 Apache / Mi-24 sinifi saldiri helikopteri (rotor 14.6 m, govde 17.7 m)",
+    PPM_STD, 14.6, 18.4, 8.5, 3.6, 12, 450, "yerinde asili durup 3'lu roket salvosu + hedefe donuk 20 mm top; rotor bulanik", 0.30,
+    "Saldiri Helikopteri",
+    ["https://vertipedia.vtol.org/aircraft/getAircraft/aircraftID/32", "https://en.wikipedia.org/wiki/Boeing_AH-64_Apache"])
+reg("e_iha", build_iha, "S-70 Okhotnik / X-47B sinifi ucan kanat silahli IHA (14 x 19 m)",
+    PPM_STD, 19.2, 14.0, 7.3, 4.2, 6, 250, "yuksek hizli dalis, kanat altindan 2'li hedef arayan fuze; kamikaze egilimi", 0.30,
+    "Silahli IHA (Ucan Kanat)", ["https://en.wikipedia.org/wiki/Sukhoi_S-70_Okhotnik-B", "https://www.aviacionline.com/2023/07/the-second-prototype-of-the-russian-drone-s-70-okhotnik-has-flown/"])
+reg("e_nakliye", build_nakliye, "C-130 Hercules / An-12 sinifi 4 pervaneli nakliye (yuk ucagi; 30-33 m boy, 38-40 m kanat)",
+    fit(384, 40.4, 31.4), 40.4, 31.4, 15.7, 9.0, 20, 500, "saldirmaz; arka rampadan dususle 4 yan drone/mayin birakir; yavas ve zirhli",
+    0.14, "Nakliye Ucagi",
+    ["https://planesizes.com/compare/antonov-an-12-vs-lockheed-c-130-hercules/", "https://www.globalmilitary.net/compare/aircraft/an-12-cub-vs-c130-hercules/"])
+reg("b1_demirkanat", build_b1, "Tu-160 / B-1B sinifi agir bombardiman (PATRON, ~54 x 52 m, orta sapma)",
+    fit(512, 52.0, 54.0), 52.0, 54.0, 27.0, 14.0, 400, 8000, "faz1: kanat altindan 5'li fuze yelpazesi; faz2: kuyruk topu + hizli bomba serisi; faz3: motor yanginli kamikaze gecisi",
+    0.12, "PATRON - Demirkanat", ["https://aerospaceweb.org/aircraft/bomber/b1/", "https://www.af.mil/About-Us/Fact-Sheets/Display/article/104500/b-1b-lancer/"])
+reg("b2_kaleavcisi", build_b2, "AC-130 sinifi zirhli gunship (PATRON; 48 x 38 m, sol yan toplar + H-kuyruk)",
+    fit(512, 48.4, 38.0), 48.4, 38.0, 19.0, 14.0, 600, 12000, "faz1: sol yan 3 top, sweep ates; faz2: roket kapsulleri + dorsal taretler; faz3: tum taretler + motor yanginli",
+    0.13, "PATRON - Kale Avcisi", ["https://www.airandspaceforces.com/weapons-platforms/ac-130j/", "https://www.af.mil/About-Us/Fact-Sheets/Display/Article/467756/ac-130j-ghostrider/"])
+reg("b3_sonkale", build_b3, "Ozgun fantezi ucan kale (PATRON; ~98 x 96 m platform, merkez reaktor, 14 tare)",
+    fit(512, 98.0, 96.0), 98.0, 96.0, 48.0, 22.0, 1200, 30000, "faz1: dis taretler; faz2: yan pod roketleri + VLS; faz3: reaktor acik, halka mermi desenleri",
+    0.15, "PATRON - Son Kale", [])
 
 
 
@@ -629,6 +964,8 @@ def main():
     out = args[0] if args and (os.sep in args[0] or args[0].startswith(".")) else DEF_OUT
     ids = [a for a in args if a in ENEMIES] or list(ENEMIES)
     os.makedirs(out, exist_ok=True)
+    if "--sheet-only" in flags:
+        ids = []
     for i in ids:
         build_one(i, False, os.path.join(out, i + ".png"), False)
         build_one(i, True, os.path.join(out, i + "_hasar.png"), False)
@@ -649,7 +986,7 @@ def write_manifest(out):
                           extent_m=[round(e["ew"], 1), round(e["eh"], 1)], hit_radius_m=e["hitr"],
                           hit_radius_px=round(e["hitr"] * e["ppm"], 1), hp=e["hp"], fire_pattern=e["fire"], score=e["pts"],
                           sprite=i + ".png", sprite_damaged=i + "_hasar.png", nose="up(-Y ekran), oyunda 180 derece cevrilir",
-                          faction="Vantor Sendikasi", sources=e["srcs"]))
+                          faction="Vantor Sendikasi", sources=e["srcs"], boss=i.startswith("b") and i[1].isdigit()))
     json.dump(dict(faction="Vantor Sendikasi", generator="tools/blender/enemies.py", note="ucaklar 19.69 px/m (256 px = 13 m); "
                    "30 m ustu ucaklar ve patronlar daha kucuk px/m", enemies=items),
               open(os.path.join(out, "enemies_manifest.json"), "w"), indent=1, ensure_ascii=False)

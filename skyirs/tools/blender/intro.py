@@ -376,9 +376,13 @@ def sea_pad(a, left, seed=5):
     """Haritanin solundaki deniz kenarini sola uzat (dalga cizgileriyle)."""
     edge = a[:, :3, :].mean(axis=1)                     # (H,3)
     H = a.shape[0]
+    edge_raw = edge
+    edge = boxblur(edge[:, None, :], 120, 4)[:, 0, :]    # satirlar arasi seritleme olmasin
     n = fbm(H, left, seed, ((10, .5), (40, .3), (120, .2)))
     k = np.linspace(.88, 1.0, left)[None, :, None]       # uzakta biraz koyu
-    pad = edge[:, None, :] * k * (0.94 + 0.12 * n[..., None])
+    w = (np.linspace(0, 1, left) ** 10)[None, :, None]    # haritaya yakin yerde ham kenar rengi (dikis gorunmesin)
+    base = edge[:, None, :] * (1 - w) + edge_raw[:, None, :] * w
+    pad = base * k * (0.88 + 0.24 * n[..., None])
     return np.concatenate([pad, a], axis=1)
 
 def tone(a, mul=(1, 1, 1), gamma=1.0, vig=0.0):
@@ -595,7 +599,7 @@ def scene_f2(samples):
     sc = init(samples, world=(.95, .62, .45), wstr=.9)
     ppm = 12
     c = Canvas(150, 150, ppm, (.42, .55, .24))
-    gr = fbm(c.H, c.W, 31, ((8, .4), (30, .3), (140, .3))); c.a = c.a * (.7 + .6 * gr)[..., None] * np.array([1.0, .9, .6])
+    gr = fbm(c.H, c.W, 31, ((8, .4), (30, .3), (140, .3))); c.a = c.a * (.7 + .6 * gr)[..., None] * np.array([1.0, .96, .82])
     rw = asphalt(30, 150, ppm, 33); c2 = rw
     # pist seridi tuval icine (25 m genislik) yaz
     c.rect(-13, -75, 13, 75, (.30, .30, .32), 1.0)
@@ -606,7 +610,7 @@ def scene_f2(samples):
     for k in range(-5, 6):
         x = k * 2.0
         if k: c.seg((x, 58), (x, 66), 1.0, (.92, .9, .84))
-    c.a *= np.array([1.2, 1.0, .78], np.float32)
+    c.a *= np.array([1.05, 1.0, .88], np.float32)
     img = finish_canvas(c, 'runway')
     plane(img, (0, 0, 0), (150, 150), 'diffuse')
     # sicak tonlu alcak gunes, uzun golge: SUN_DIR yatay
@@ -694,11 +698,11 @@ def scene_f4(samples):
 
 def scene_f5(samples):
     sc = _bridge_scene(samples, True, None, None)
-    fireball((-1, 0, 3.5), 11)
+    fireball((-1, 0, 3.5), 6)
     for (x, y) in [(-8, 4), (5, -5), (-18, 1), (14, 3)]:
-        fireball((x, y, 2.0), 3.5, flash=False)
-    smoke((-6, 4, 6), 16, 3.2, 40, drift=(-.9, .55), rise=.7, seed=2)
-    smoke((8, -3, 6), 10, 2.5, 30, drift=(.6, .7), rise=.6, seed=7)
+        fireball((x, y, 2.0), 2.0, flash=False)
+    smoke((-6, 4, 6), 22, 1.8, 36, drift=(-.9, .55), rise=.7, seed=2, dark=.14)
+    smoke((8, -3, 6), 14, 1.6, 28, drift=(.6, .7), rise=.6, seed=7, dark=.14)
     for (x, y) in [(-26, -1), (60, 2.2), (-46, -2)]:
         fireball((x, y, 1.8), 2.0, flash=False); smoke((x, y, 2), 6, 1.8, 20, drift=(-.4, .5), seed=int(x) + 100)
     debris((-1, 0, 3), 30, 24, zmax=16)
@@ -719,7 +723,7 @@ def scene_f6(samples):
     sun(2.2, (1, .62, .38), Vector((0.55, -0.15, -0.35)).normalized(), angle=.04)
     old = globals()['SUN_DIR']; globals()['SUN_DIR'] = Vector((0.55, -0.15, -0.35)).normalized()
     try:
-        for x, y, nm, z, yaw in [(0, -8, 'p51', 28, 0), (-24, -24, 'spitfire', 27, 0), (24, -24, 'bf109', 27, 0), (-48, -40, 'zero', 26, 0), (48, -40, 'zero', 26, 0)]:
+        for x, y, nm, z, yaw in [(0, 14, 'p51', 28, 0), (-24, 5, 'spitfire', 27, 0), (24, 5, 'bf109', 27, 0), (-46, -1, 'zero', 26, 0), (46, -1, 'zero', 26, 0)]:
             aircraft(nm, x, y, z, yaw=yaw, span=14, bright=.85, tint=(1, .8, .7), shadow_z=z)
     finally:
         globals()['SUN_DIR'] = old
@@ -727,21 +731,21 @@ def scene_f6(samples):
     fd = bpy.data.curves.new('t', 'FONT'); fd.body = "KIZIL KUŞAK"; fd.size = 15; fd.extrude = 1.6; fd.bevel_depth = .35; fd.bevel_resolution = 3
     fd.align_x = 'CENTER'; fd.align_y = 'CENTER'
     to = bpy.data.objects.new('title', fd); sc.collection.objects.link(to)
-    to.location = (0, 22, 6)
+    to.location = (0, 34, 6)
     to.data.materials.append(M('#c4281c', .28, .8, emit='#7a0f08', es=.6))
     fd2 = bpy.data.curves.new('t2', 'FONT'); fd2.body = "KIZIL KUŞAK"; fd2.size = 15; fd2.extrude = .05; fd2.bevel_depth = .7; fd2.bevel_resolution = 2
     fd2.align_x = 'CENTER'; fd2.align_y = 'CENTER'
-    to2 = bpy.data.objects.new('title_edge', fd2); sc.collection.objects.link(to2); to2.location = (0, 22, 4.6)
+    to2 = bpy.data.objects.new('title_edge', fd2); sc.collection.objects.link(to2); to2.location = (0, 34, 4.6)
     to2.data.materials.append(M('#e8a830', .3, .9))
     # amblem: halka + iki kanat (ucuk)
     mg = M('#e8a830', .3, .9); mr = M('#c4281c', .3, .8)
-    torus((0, 48, 6), 5.0, .7, mr, rot=(0, 0, 0))
+    torus((0, 56, 6), 5.0, .7, mr, rot=(0, 0, 0))
     for s in (-1, 1):
         for k in range(3):
-            box((s * (9 + k * 3.2), 48 - k * 1.2, 6), (7.0 - k * 1.2, 1.1, .7), mg, rot=(0, 0, s * (.18 + k * .06)), bev=.1)
-    plight((0, 8, 60), 200000, (1, .7, .45), 8)
-    plight((0, 50, 50), 90000, (1, .8, .6), 6)
-    camera((0, 12, 108), tilt=.12, lens=30)
+            box((s * (9 + k * 3.2), 56 - k * 1.2, 6), (7.0 - k * 1.2, 1.1, .7), mg, rot=(0, 0, s * (.18 + k * .06)), bev=.1)
+    plight((0, 20, 70), 200000, (1, .7, .45), 8)
+    plight((0, 60, 55), 90000, (1, .8, .6), 6)
+    camera((0, 12, 120), tilt=.12, lens=30)
     render(os.path.join(OUT, "intro_6.png"))
 
 SCENES = {'f1': scene_f1, 'f2': scene_f2, 'f3': scene_f3, 'f4': scene_f4, 'f5': scene_f5, 'f6': scene_f6,

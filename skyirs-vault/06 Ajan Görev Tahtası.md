@@ -15,3 +15,13 @@ Ortak: Blender Linux `~/tools/blender/blender-4.5.17-linux-x64/blender -b --fact
 - Her görsel çıktı için: sheet.jpg + vision analizi 2 tur; kusur listesi ve düzeltme.
 - Aynı betik iki çalıştırmada aynı çıktıyı verir (tohumlu rastgelelik).
 - Boyut standardı: oyun dünyasında 1 birim = 2 ekran pikseli; oyuncu uçağı ≈ 23 birim; tank ≈ 18; ev ≈ 26–34; köprü şerit genişliği 90–130.
+
+## Güncelleme 2026-12-18 (sabah)
+- Gece limit (5 saat) nedeniyle ajanlar durmuştu; 08:07'de yeniden başlatıldı.
+- [x] Düşman: 9 (hafif avcı, saldırı jeti, bombardıman, helikopter, İHA, nakliye + 3 patron) — `blender_out/enemies`
+- [x] Araç: tank x3, uçaksavar, SAM, obüs, ZPT, tanker kamyonlar, tren vagonları, depo, rafineri — `blender_out/vehicles`
+- [x] Gemi: devriye, korvet, firkateyn, muhrip, konteyner, tanker, ikmal, batarya iskelesi, patron gemi — `blender_out/ships`
+- [x] Sinematik 6 kare + hangar zemini + brifing masası — `blender_out/intro` (f3 deniz dikişi kusuru kaldı)
+- [x] Harita v3 + `style/` uyum (palette, compose, shadow). Kalan: orman tüylü/gürültülü, genel koyu.
+- [ ] SIRADA: F7 Godot entegrasyonu (sprite hattı, Destructible, uzun levels, sinematik, briefings).
+- [ ] Oyuncu uçakları kalan 10.

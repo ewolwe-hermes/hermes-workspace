@@ -22,7 +22,7 @@ OUT = os.path.join(ROOT, 'blender_out', 'maps')
 ALT_TAN = math.tan(math.radians(36))
 
 # ortak renk derecelendirme (style/palette.json ile ayni; harmony.py ayni formulu sprite'lara uygular)
-GRADE = dict(exposure=1.12, shadow_tint=[0.93, 0.98, 1.09], light_tint=[1.05, 1.0, 0.92], split_lo=0.12, split_hi=0.62,
+GRADE = dict(exposure=1.23, shadow_tint=[0.93, 0.98, 1.09], light_tint=[1.05, 1.0, 0.92], split_lo=0.12, split_hi=0.62,
              contrast=0.30, saturation=1.10, gamma=1.16, lift=0.012)
 _PJ = os.path.join(ROOT, 'blender_out', 'style', 'palette.json')
 if os.path.exists(_PJ):
@@ -179,10 +179,10 @@ def _canopy(X, Y, cell, sd, dens):
 
 def forest(X, Y, sd, dens, hue, stops, under, cell=10.0, hgt=12.0):
     """Orman kanopisi: kucuk, duzensiz, golgeli tepeler (renk, yukseklik, ortu). Eski 'top' kubbeleri yerine."""
-    cell = cell * 0.55
+    cell = cell * 0.50
     dome, cid, ox, oy = _canopy(X, Y, cell, sd, dens)
     lit = -(ox * 0.5 + oy * 0.866)                      # tepenin gunese bakan yuzu (ust-sol)
-    shade = 0.52 + 0.46 * dome + 0.30 * lit * dome
+    shade = 0.46 + 0.52 * dome + 0.34 * lit * dome   # koyu aralik, parlak tepe
     leaf = vnoise(X / 1.25, Y / 1.25, sd + 3) - 0.5      # yaprak dokusu
     leaf2 = vnoise(X / 2.6, Y / 2.6, sd + 4) - 0.5
     hueN = np.clip(hue + (cid - 0.5) * 0.45, 0, 1)
@@ -394,8 +394,8 @@ def build2(X, Y):
     ph = (X * ca + Y * sa) / (105 + 30 * np.sin(Y / 700.0)) + wp
     f = ph - np.floor(ph)
     prof = np.where(f < 0.72, (f / 0.72) ** 1.4, ((1 - f) / 0.28) ** 1.1)
-    amp = 5 + 15 * sstep(0.42, 0.58, fbm(X / 520, Y / 520, sd + 3, 3))
-    dune = prof * amp + 0.25 * np.sin(ph * 9 + 5 * fbm(X / 60, Y / 60, sd + 4, 2))
+    amp = 3 + 4.5 * sstep(0.42, 0.58, fbm(X / 520, Y / 520, sd + 3, 3))   # sakin kumul
+    dune = prof * amp + 0.12 * np.sin(ph * 9 + 5 * fbm(X / 60, Y / 60, sd + 4, 2))
     # mesa/kaya
     mm = fbm(X / 280 + 0.3 * np.sin(Y / 330), Y / 280, sd + 5, 5)
     mesa = sstep(0.585, 0.615, mm)
@@ -426,7 +426,7 @@ def build2(X, Y):
     Hh = np.where(mesa > 0.5, lerp_s(Hh, terr, 0.55), Hh)
     # boulder
     bo = fbm(X / 11.0, Y / 11.0, sd + 8, 2)
-    boulder = sstep(0.70, 0.76, bo) * (1 - flat) * (1 - mesa) * 0.6
+    boulder = sstep(0.74, 0.80, bo) * (1 - flat) * (1 - mesa) * 0.35
     Hh = Hh + boulder * 3
     # --- renk
     t = np.clip(prof, 0, 1)
@@ -435,7 +435,7 @@ def build2(X, Y):
     sandc = lerp(sandc, C(130, 52, 34), sstep(0.5, 0.7, patch) * 0.45)
     sandc = lerp(sandc, C(222, 160, 104), sstep(0.46, 0.3, patch) * 0.4)
     rip = np.sin((X * 0.2 + Y * 0.97) / 2.6 + 6 * fbm(X / 30, Y / 30, sd + 10, 2))
-    sandc = sandc * (1 + 0.015 * rip[..., None]) * (1 + 0.04 * grain(X, Y)[..., None]) * (1 + 0.05 * (fbm(X / 70, Y / 70, sd + 50, 2) - 0.5))[..., None]
+    sandc = sandc * (1 + 0.010 * rip[..., None]) * (1 + 0.025 * grain(X, Y)[..., None]) * (1 + 0.05 * (fbm(X / 70, Y / 70, sd + 50, 2) - 0.5))[..., None]
     # kaya
     st = np.sin(Hh * 0.5 + mm * 90 + 3 * fbm(X / 80, Y / 80, sd + 11, 2))
     rockc = ramp(0.5 + 0.5 * st, [(0, (0.42, 0.20, 0.14)), (0.5, (0.64, 0.33, 0.20)), (1, (0.78, 0.50, 0.30))])
@@ -676,13 +676,13 @@ def build4(X, Y):
     dx = np.abs(X - xg) + 60 * (fbm(X / 150, Y / 150, sd + 1, 3) - 0.5)
     mm = sstep(hw - 50, hw + 80, dx)
     # keskin kaya hatlari: warp'li V-sirtlar + aranti (erozyon) yarmalari; 'kabarcik' lob yok
-    Xw = X + 60 * (fbm(X / 230, Y / 230, sd + 52, 3) - 0.5); Yw = Y + 60 * (fbm(X / 230, Y / 230, sd + 53, 3) - 0.5)
-    R = ridged2(Xw / 300.0, Yw / 300.0, sd + 2, 5, 0.45, 1.6)
-    mount = 16 + (R ** 1.5) * 240 * (0.6 + 0.8 * fbm(X / 500, Y / 500, sd + 3, 2))
+    Xw = X + 26 * (fbm(X / 230, Y / 230, sd + 52, 3) - 0.5); Yw = Y + 26 * (fbm(X / 230, Y / 230, sd + 53, 3) - 0.5)
+    R = ridged2(Xw / 280.0, Yw / 340.0, sd + 2, 6, 0.52, 1.9)   # keskin sirtlar + ince kaya kirigi
+    mount = 16 + (R ** 1.4) * 300 * (0.6 + 0.8 * fbm(X / 500, Y / 500, sd + 3, 2))
     gul = 1 - np.abs(2 * vnoise((Xw * 0.8 + Yw * 0.6) / 34.0, (Yw * 0.8 - Xw * 0.6) / 90.0, sd + 54) - 1)
     gul2 = 1 - np.abs(2 * vnoise((Xw * 0.6 - Yw * 0.8) / 22.0, (Yw * 0.6 + Xw * 0.8) / 60.0, sd + 55) - 1)
-    mount = mount - 7 * (gul ** 7) * (0.3 + R) - 0 * gul2
-    mount = mount + 5 * ridged2(Xw / 90.0, Yw / 90.0, sd + 50, 2, 0.45, 2.0) * (0.4 + R) + 1.2 * fbm(X / 14, Y / 14, sd + 51, 2)
+    mount = mount - 4 * (gul ** 9) * (0.3 + R) - 0 * gul2
+    mount = mount + 5.0 * ridged2(Xw / 80.0, Yw / 100.0, sd + 50, 3, 0.5, 2.2) * (0.4 + R) + 0.8 * fbm(X / 14, Y / 14, sd + 51, 2)
     # buzul yuzeyi
     fl = fbm(X / 26.0, Y / 120.0, sd + 4, 4)
     gl = 11 * fl + 8 * fbm(X / 160, Y / 160, sd + 5, 3)
@@ -837,7 +837,7 @@ def build5(X, Y):
     A = lerp(A, cl, inside)
     # emissive: kendi isigi (golgeleme yok), tepe ~0.6 => neon degil
     E = (lava * (1 - inside) * gl_amt * (0.24 + 0.46 * temp))[..., None] * np.array([1.0, 0.38, 0.08], f32)
-    E = E + (edgeg * 0.05 * (0.5 + flow))[..., None] * np.array([1.0, 0.3, 0.05], f32)
+    E = E + (edgeg * 0.09 * (0.5 + flow))[..., None] * np.array([1.0, 0.3, 0.05], f32)
     near = np.exp(-np.maximum(dist - hwid, 0) / 30.0) * (1 - lava) * 0.07
     E = E + near[..., None] * np.array([1.0, 0.36, 0.05], f32)
     E = E + (inside * (cseam * (1 - lk) * 0.25 + lk * 0.45))[..., None] * np.array([1.0, 0.40, 0.09], f32)
@@ -1191,7 +1191,8 @@ NAMES = {1: 'Sonbahar Tarlalari', 2: 'Kizil Col', 3: 'Mavi Bogaz', 4: 'Buzul Gec
 SC = 1
 SUN_AMB = {1: 0.36, 2: 0.32, 3: 0.34, 4: 0.40, 5: 0.30, 6: 0.32}
 SUN_GAIN = {1: 0.78, 2: 0.78, 3: 0.74, 4: 0.58, 5: 0.74, 6: 0.74}   # dogrudan gunes; kar beyaza tasmasin
-BUMP = {1: 0.20, 2: 0.07, 3: 0.0, 4: 0.12, 5: 0.55, 6: 0.10}          # ince doku (mikro kabartma) sadece golgelemede
+BUMP = {1: 0.20, 2: 0.035, 3: 0.0, 4: 0.12, 5: 0.55, 6: 0.10}          # ince doku (mikro kabartma) sadece golgelemede
+SHD = {1: 1.0, 2: 0.72, 3: 1.0, 4: 0.85, 5: 1.0, 6: 1.0}   # golge siddeti (col/buz: yumusak)
 AOS = {1: 0.5, 2: 0.45, 3: 0.4, 4: 0.5, 5: 0.5, 6: 0.55}             # ortam tikanikligi
 
 
@@ -1233,7 +1234,7 @@ def render_chunk(n, j0, rows):
     sp = np.pad(shadow, 1, mode='edge')
     shadow = (sp[:-2, 1:-1] + sp[2:, 1:-1] + sp[1:-1, :-2] + sp[1:-1, 2:] + 4 * shadow) / 8.0
     amb = SUN_AMB[n]
-    lit = np.clip(diff, 0, 1.7) * (1 - shadow)
+    lit = np.clip(diff, 0, 1.7) * (1 - shadow * SHD[n])
     ao_f = (1 - AOS[n] * ao)
     Ac = A[r0:r0 + rows, c0:c0 + wn]
     light = (amb * ao_f)[..., None] * np.array([0.90, 0.97, 1.12], f32) + SUN_GAIN[n] * (lit * (1 - 0.25 * ao))[..., None] * np.array([1.06, 1.0, 0.88], f32)
