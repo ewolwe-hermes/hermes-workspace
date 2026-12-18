@@ -10,11 +10,11 @@
     "es": "Campos de Otoño"
    },
    "brief": {
-    "tr": "Vantor'un ikmal konvoyları Sonbahar Tarlaları'ndan tek bir köprüyle geçiyor. Köprüyü yık; yol boyunca nakliye araçlarını ve savunma kulelerini vur. Yol kesilirse kıyıdaki depolar boşalmaya başlar.",
-    "en": "Vantor's supply convoys cross the Autumn Fields over a single bridge. Bring it down and hit the transport vehicles and defense towers along the road. Once the road is cut, the coastal depots will start to run dry.",
-    "de": "Vantors Nachschubkonvois queren die Herbstfelder über eine einzige Brücke. Bring sie zum Einsturz und zerstöre die Transportfahrzeuge und Abwehrtürme entlang der Straße. Ist die Straße unterbrochen, laufen die Küstendepots langsam leer.",
-    "fr": "Les convois de ravitaillement de Vantor traversent les Champs d'Automne par un unique pont. Fais-le tomber et détruis les véhicules de transport et les tours de défense le long de la route. Une fois la route coupée, les dépôts côtiers commenceront à s'épuiser.",
-    "es": "Los convoyes de suministro de Vantor cruzan los Campos de Otoño por un único puente. Derríbalo y destruye los vehículos de transporte y las torres de defensa a lo largo del camino. Cuando la ruta quede cortada, los depósitos costeros empezarán a quedarse sin reservas."
+    "tr": "Vantor'un ikmal konvoyları Sonbahar Tarlaları'ndan tek bir köprüyle geçiyor. HEDEF: ikmal köprüsünü yık; yol boyunca kamyonları, tankları ve uçaksavarları vur. Köprü düşünce kıyı depoları boşalmaya başlar.",
+    "en": "Vantor's supply convoys cross the Autumn Fields over a single bridge. TARGET: bring down the supply bridge and hit the trucks, tanks and anti-aircraft guns along the road. Once the bridge falls, the coastal depots start to run dry.",
+    "de": "Vantors Nachschubkonvois queren die Herbstfelder über eine einzige Brücke. ZIEL: Sprenge die Versorgungsbrücke und zerstöre die Lastwagen, Panzer und Flugabwehrgeschütze entlang der Straße. Fällt die Brücke, laufen die Küstendepots leer.",
+    "fr": "Les convois de ravitaillement de Vantor traversent les Champs d'Automne par un unique pont. OBJECTIF : détruis le pont de ravitaillement, puis les camions, chars et canons antiaériens le long de la route. Une fois le pont tombé, les dépôts côtiers s'épuisent.",
+    "es": "Los convoyes de suministro de Vantor cruzan los Campos de Otoño por un único puente. OBJETIVO: derriba el puente de suministros y destruye los camiones, tanques y cañones antiaéreos del camino. Cuando caiga el puente, los depósitos costeros se quedarán sin reservas."
    }
   },
   {
@@ -27,11 +27,11 @@
     "es": "Desierto Rojo"
    },
    "brief": {
-    "tr": "Kızıl Çöl'ün kum yollarında Vantor'un yakıt tankerleri art arda ilerliyor. Tankerleri ve pompa istasyonlarını vur, ama mesafeni koru: patlayan yakıt zincirleme etki yaratabilir. Yakıtsız kalan sendika makineleri yerde kalır.",
-    "en": "Vantor's fuel tankers roll one after another along the sand roads of the Red Desert. Destroy the tankers and pump stations, but keep your distance: exploding fuel can set off chain reactions. Without fuel, the Syndicate's machines stay grounded.",
-    "de": "Auf den Sandstraßen der Roten Wüste rollen Vantors Treibstofftanker hintereinander dahin. Zerstöre die Tanker und Pumpstationen, aber halte Abstand: Explodierender Treibstoff kann Kettenreaktionen auslösen. Ohne Treibstoff bleiben die Maschinen des Syndikats am Boden.",
-    "fr": "Sur les routes de sable du Désert Rouge, les camions-citernes de Vantor avancent à la file. Détruis les citernes et les stations de pompage, mais garde tes distances : le carburant qui explose peut déclencher des réactions en chaîne. Sans carburant, les machines du Syndicat restent clouées au sol.",
-    "es": "Por los caminos de arena del Desierto Rojo avanzan en fila los camiones cisterna de Vantor. Destruye las cisternas y las estaciones de bombeo, pero mantén la distancia: el combustible que explota puede provocar reacciones en cadena. Sin combustible, las máquinas del Sindicato se quedan en tierra."
+    "tr": "Kızıl Çöl'ün kum yollarında Vantor'un yakıt tankerleri art arda ilerliyor. HEDEF: yakıt tankerlerini ve depo tanklarını vur, ama mesafeni koru: patlayan yakıt zincirleme etki yaratır. Yakıtsız kalan sendika makineleri yerde kalır.",
+    "en": "Vantor's fuel tankers roll one after another along the sand roads of the Red Desert. TARGET: destroy the fuel tankers and storage depots, but keep your distance: exploding fuel sets off chain reactions. Without fuel, the Syndicate's machines stay grounded.",
+    "de": "Auf den Sandstraßen der Roten Wüste rollen Vantors Treibstofftanker hintereinander dahin. ZIEL: Zerstöre die Tanklaster und die Tanklager, halte aber Abstand: Explodierender Treibstoff löst Kettenreaktionen aus. Ohne Treibstoff bleiben die Maschinen des Syndikats am Boden.",
+    "fr": "Sur les routes de sable du Désert Rouge, les camions-citernes de Vantor avancent à la file. OBJECTIF : détruis les camions-citernes et les dépôts de carburant, mais garde tes distances : le carburant qui explose déclenche des réactions en chaîne. Sans carburant, les machines du Syndicat restent au sol.",
+    "es": "Por los caminos de arena del Desierto Rojo avanzan en fila los camiones cisterna de Vantor. OBJETIVO: destruye las cisternas y los depósitos de combustible, pero mantén la distancia: el combustible que explota provoca reacciones en cadena. Sin combustible, las máquinas del Sindicato se quedan en tierra."
    }
   },
   {
@@ -44,11 +44,11 @@
     "es": "Estrecho Azul"
    },
    "brief": {
-    "tr": "Vantor, Mavi Boğaz'ı mayın şamandıraları ve kıyı bataryalarıyla kapattı. Şamandıra hatlarını ve batarya kulelerini temizle, filo için suyolunu aç. Boğaz açılınca Filo'nun ikmal gemileri sonunda kıyıya ulaşabilir.",
-    "en": "Vantor has sealed the Blue Strait with mine buoys and coastal batteries. Clear the buoy lines and battery towers to open the waterway for the fleet. Once the strait is open, the Fleet's supply ships can finally reach the coast.",
-    "de": "Vantor hat die Blaue Meerenge mit Minenbojen und Küstenbatterien gesperrt. Räume die Bojenlinien und Batterietürme ab, damit die Flotte die Wasserstraße passieren kann. Ist die Meerenge frei, erreichen die Versorgungsschiffe der Flotte endlich die Küste.",
-    "fr": "Vantor a verrouillé le Détroit Bleu avec des bouées minées et des batteries côtières. Nettoie les lignes de bouées et les tours de batterie pour ouvrir la voie maritime à la flotte. Une fois le détroit dégagé, les navires de ravitaillement de la Flotte pourront enfin atteindre la côte.",
-    "es": "Vantor ha bloqueado el Estrecho Azul con boyas de minas y baterías costeras. Despeja las líneas de boyas y las torres de las baterías para abrir la ruta marítima a la flota. Cuando el estrecho quede libre, los barcos de suministro de la Flota podrán por fin llegar a la costa."
+    "tr": "Vantor, Mavi Boğaz'ı savaş gemileri ve kıyı bataryalarıyla kapattı. HEDEF: boğazdaki gemileri batır, kıyıdaki batarya ve bunkerleri sustur. Boğaz açılınca Filo'nun ikmal gemileri sonunda kıyıya ulaşabilir.",
+    "en": "Vantor has sealed the Blue Strait with warships and coastal batteries. TARGET: sink the ships in the strait and silence the shore batteries and bunkers. Once the strait is open, the Fleet's supply ships can finally reach the coast.",
+    "de": "Vantor hat die Blaue Meerenge mit Kriegsschiffen und Küstenbatterien abgeriegelt. ZIEL: Versenke die Schiffe in der Meerenge und bring die Küstenbatterien und Bunker zum Schweigen. Ist die Meerenge frei, erreichen die Versorgungsschiffe der Flotte endlich die Küste.",
+    "fr": "Vantor a verrouillé le Détroit Bleu avec des navires de guerre et des batteries côtières. OBJECTIF : coule les navires du détroit et réduis au silence les batteries et blockhaus du littoral. Une fois le détroit ouvert, les navires de ravitaillement de la Flotte pourront enfin atteindre la côte.",
+    "es": "Vantor ha cerrado el Estrecho Azul con buques de guerra y baterías costeras. OBJETIVO: hunde los barcos del estrecho y silencia las baterías y búnkeres de la costa. Con el estrecho abierto, los barcos de suministro de la Flota por fin podrán llegar a la costa."
    }
   },
   {
@@ -61,11 +61,11 @@
     "es": "Paso del Glaciar"
    },
    "brief": {
-    "tr": "Buzul Geçidi'nin zirvelerine dizilen radar zinciri, Filo'nun her hareketini sendikaya bildiriyor. Radar kulelerini tek tek indir; sert rüzgâr ve buz tabakaları manevra alanını daraltacak. Zincir koptuğunda gökyüzü yeniden senin olur.",
-    "en": "The radar chain strung along the peaks of the Glacier Pass reports every Fleet movement to the Syndicate. Take down the radar towers one by one; strong winds and ice sheets will leave you little room to maneuver. When the chain breaks, the sky is yours again.",
-    "de": "Die Radarkette auf den Gipfeln des Gletscherpasses meldet dem Syndikat jede Bewegung der Flotte. Schalte die Radartürme einen nach dem anderen aus; starker Wind und Eisplatten lassen dir wenig Raum zum Manövrieren. Reißt die Kette, gehört der Himmel wieder dir.",
-    "fr": "La chaîne de radars installée sur les sommets du Col du Glacier signale chaque mouvement de la Flotte au Syndicat. Abats les tours radar une à une ; le vent violent et les plaques de glace te laisseront peu de marge de manœuvre. Une fois la chaîne rompue, le ciel t'appartient de nouveau.",
-    "es": "La cadena de radares instalada en las cumbres del Paso del Glaciar informa al Sindicato de cada movimiento de la Flota. Derriba las torres de radar una a una; el viento fuerte y las placas de hielo te dejarán poco margen de maniobra. Cuando la cadena se rompa, el cielo volverá a ser tuyo."
+    "tr": "Buzul Geçidi'nin zirvelerine dizilen radar zinciri, Filo'nun her hareketini sendikaya bildiriyor. HEDEF: radar kulelerini tek tek indir. Sert rüzgâr ve buz manevra alanını daraltacak; kulelerin yanındaki savunmalara dikkat et. Zincir koptuğunda gökyüzü yeniden senin olur.",
+    "en": "The radar chain strung along the peaks of the Glacier Pass reports every Fleet movement to the Syndicate. TARGET: take down the radar towers one by one. Strong winds and ice will narrow your room to maneuver; watch the defenses beside each tower. When the chain breaks, the sky is yours again.",
+    "de": "Die Radarkette auf den Gipfeln des Gletscherpasses meldet jede Bewegung der Flotte an das Syndikat. ZIEL: Schalte die Radartürme einzeln aus. Starker Wind und Eis schränken deinen Spielraum ein; achte auf die Abwehr neben den Türmen. Reißt die Kette, gehört der Himmel wieder dir.",
+    "fr": "La chaîne de radars dressée sur les sommets du Col du Glacier signale chaque mouvement de la Flotte au Syndicat. OBJECTIF : abats les tours radar une à une. Le vent violent et la glace réduiront ta marge de manœuvre ; méfie-toi des défenses au pied des tours. Quand la chaîne se brise, le ciel t'appartient de nouveau.",
+    "es": "La cadena de radares en las cumbres del Paso del Glaciar informa al Sindicato de cada movimiento de la Flota. OBJETIVO: derriba las torres de radar una a una. El viento fuerte y el hielo reducirán tu margen de maniobra; cuidado con las defensas junto a cada torre. Cuando la cadena se rompa, el cielo volverá a ser tuyo."
    }
   },
   {
@@ -78,11 +78,11 @@
     "es": "Línea del Volcán"
    },
    "brief": {
-    "tr": "Volkan Hattı'nın eteğinde, lav akıntılarından güç alan dev bir silah fabrikası çalışıyor. Montaj hatlarını, enerji santrallerini ve otomatik savunma ağını yok et. Üretim durursa sendikanın son kalesine silah akışı da kesilir.",
-    "en": "At the foot of the Volcano Line stands a huge weapons factory powered by lava flows. Destroy its assembly lines, power plants, and automated defense network. When production stops, so does the flow of arms to the Syndicate's last stronghold.",
-    "de": "Am Fuß der Vulkanlinie steht eine riesige Waffenfabrik, die ihre Energie aus Lavaströmen bezieht. Zerstöre die Montagebänder, die Kraftwerke und das automatische Abwehrnetz. Steht die Produktion still, versiegt auch der Waffennachschub für die letzte Festung des Syndikats.",
-    "fr": "Au pied de la Ligne du Volcan se dresse une immense usine d'armement alimentée par des coulées de lave. Détruis ses chaînes de montage, ses centrales d'énergie et son réseau de défense automatique. Quand la production s'arrête, le flux d'armes vers le dernier bastion du Syndicat s'arrête aussi.",
-    "es": "Al pie de la Línea del Volcán se alza una enorme fábrica de armas alimentada por coladas de lava. Destruye sus cadenas de montaje, sus centrales de energía y su red de defensa automática. Cuando la producción se detenga, también cesará el flujo de armas hacia la última fortaleza del Sindicato."
+    "tr": "Volkan Hattı'nın eteğinde, lav akıntılarından güç alan dev bir silah fabrikası çalışıyor. HEDEF: fabrikanın depolarını, montaj binalarını ve tank hattını yok et; otomatik uçaksavarlar seni bekliyor. Üretim durursa sendikanın son kalesine silah akışı da kesilir.",
+    "en": "At the foot of the Volcano Line stands a huge weapons factory powered by lava flows. TARGET: destroy the factory's warehouses, assembly buildings and tank line; automated anti-aircraft guns are waiting for you. When production stops, so does the flow of arms to the Syndicate's last stronghold.",
+    "de": "Am Fuß der Vulkanlinie arbeitet eine riesige Waffenfabrik, die ihre Energie aus Lavaströmen bezieht. ZIEL: Zerstöre Lagerhallen, Montagegebäude und Panzerlinie der Fabrik; automatische Flugabwehr erwartet dich. Steht die Produktion still, versiegt auch der Waffenstrom zur letzten Festung des Syndikats.",
+    "fr": "Au pied de la Ligne Volcanique, une immense usine d'armement tire son énergie des coulées de lave. OBJECTIF : détruis les entrepôts, les bâtiments d'assemblage et la ligne de chars de l'usine ; des canons antiaériens automatiques t'attendent. Quand la production s'arrête, le flux d'armes vers la dernière forteresse du Syndicat s'arrête aussi.",
+    "es": "A los pies de la Línea del Volcán funciona una enorme fábrica de armas alimentada por ríos de lava. OBJETIVO: destruye los almacenes, los edificios de montaje y la línea de tanques de la fábrica; te esperan cañones antiaéreos automáticos. Si la producción se detiene, también se corta el flujo de armas hacia la última fortaleza del Sindicato."
    }
   },
   {
@@ -95,58 +95,58 @@
     "es": "Última Ciudad"
    },
    "brief": {
-    "tr": "Son Şehir, Vantor'un surlarla çevrili kalesi ve bütün ağın merkezi. Dış savunma halkalarını aş ve kalenin ana reaktör kulesine ulaş. Kale düşerse sendikanın kıyı ağı bir daha toparlanamaz.",
-    "en": "The Last City is Vantor's walled fortress and the hub of its entire network. Break through the outer defense rings and reach the fortress's main reactor tower. If the fortress falls, the Syndicate's coastal network will never recover.",
-    "de": "Die Letzte Stadt ist Vantors ummauerte Festung und der Knotenpunkt des gesamten Netzes. Durchbrich die äußeren Verteidigungsringe und erreiche den Hauptreaktorturm der Festung. Fällt die Festung, erholt sich das Küstennetz des Syndikats nie wieder.",
-    "fr": "La Dernière Cité est la forteresse fortifiée de Vantor et le cœur de tout son réseau. Perce les anneaux de défense extérieurs et atteins la tour du réacteur principal. Si la forteresse tombe, le réseau côtier du Syndicat ne s'en relèvera jamais.",
-    "es": "La Última Ciudad es la fortaleza amurallada de Vantor y el centro de toda su red. Atraviesa los anillos de defensa exteriores y llega a la torre del reactor principal. Si la fortaleza cae, la red costera del Sindicato no volverá a levantarse."
+    "tr": "Son Şehir, Vantor'un surlarla çevrili kalesi ve bütün ağın merkezi. HEDEF: dış savunma halkalarındaki tank, uçaksavar ve bataryaları aş, sonra kalenin ana reaktör kulesine ulaş. Kale düşerse sendikanın kıyı ağı bir daha toparlanamaz.",
+    "en": "The Last City is Vantor's walled fortress and the hub of its entire network. TARGET: break through the tanks, anti-aircraft guns and batteries of the outer defense rings, then reach the fortress's main reactor tower. If the fortress falls, the Syndicate's coastal network will never recover.",
+    "de": "Die Letzte Stadt ist Vantors ummauerte Festung und das Zentrum des gesamten Netzes. ZIEL: Durchbrich Panzer, Flugabwehr und Batterien der äußeren Verteidigungsringe und erreiche dann den Hauptreaktorturm der Festung. Fällt die Festung, erholt sich das Küstennetz des Syndikats nie wieder.",
+    "fr": "La Dernière Cité est la forteresse fortifiée de Vantor et le centre de tout son réseau. OBJECTIF : franchis les chars, canons antiaériens et batteries des anneaux de défense extérieurs, puis atteins la tour du réacteur principal. Si la forteresse tombe, le réseau côtier du Syndicat ne s'en relèvera jamais.",
+    "es": "La Última Ciudad es la fortaleza amurallada de Vantor y el centro de toda su red. OBJETIVO: supera los tanques, cañones antiaéreos y baterías de los anillos de defensa exteriores y alcanza la torre del reactor principal. Si la fortaleza cae, la red costera del Sindicato no se recuperará jamás."
    }
   }
  ],
  "intro": [
   {
    "line": {
-    "tr": "Kıyı boyunca uzanan ikmal hatları Vantor Sendikası'nın elinde.",
-    "en": "The supply lines along the coast belong to the Vantor Syndicate.",
-    "de": "Die Nachschublinien entlang der Küste gehören dem Vantor-Syndikat.",
-    "fr": "Les lignes de ravitaillement le long de la côte appartiennent au Syndicat Vantor.",
-    "es": "Las líneas de suministro a lo largo de la costa pertenecen al Sindicato Vantor."
+    "tr": "Savaş bitti, ama ardında koca bir uçak enkazı pazarı kaldı. Kızıl Kuşak Filosu o gövdeleri kurtarıp yeniden uçuruyor.",
+    "en": "The war is over, but it left a vast market of surplus airframes. The Crimson Belt Fleet salvages those hulls and puts them back in the air.",
+    "de": "Der Krieg ist vorbei, doch er hinterließ einen riesigen Markt für überzählige Flugzeugrümpfe. Die Flotte des Purpurgürtels birgt sie und bringt sie wieder in die Luft.",
+    "fr": "La guerre est finie, mais elle a laissé un immense marché de carcasses d'avions. La Flotte de la Ceinture Pourpre les récupère et les remet en vol.",
+    "es": "La guerra terminó, pero dejó un enorme mercado de fuselajes sobrantes. La Flota del Cinturón Carmesí los rescata y los devuelve al aire."
    }
   },
   {
    "line": {
-    "tr": "Vantor, her sevkiyatın fiyatını kendi koyan dev bir şirket.",
-    "en": "Vantor is a giant corporation that sets the price of every shipment itself.",
-    "de": "Vantor ist ein Riesenkonzern, der den Preis jeder Lieferung selbst festlegt.",
-    "fr": "Vantor est une immense société qui fixe elle-même le prix de chaque cargaison.",
-    "es": "Vantor es una gigantesca empresa que fija por sí misma el precio de cada cargamento."
+    "tr": "Filo kimseye bağlı değil: ücretli pilotlar, her sözleşmeden ganimet, ganimetten yeni motor ve yeni kanat.",
+    "en": "The Fleet answers to no one: pilots for hire, loot from every contract, and from that loot new engines and new wings.",
+    "de": "Die Flotte untersteht niemandem: Piloten gegen Sold, Beute aus jedem Auftrag und aus der Beute neue Triebwerke und Tragflächen.",
+    "fr": "La Flotte ne répond à personne : des pilotes à louer, du butin à chaque contrat, et de ce butin de nouveaux moteurs et de nouvelles ailes.",
+    "es": "La Flota no responde ante nadie: pilotos a sueldo, botín de cada contrato y, con ese botín, motores y alas nuevos."
    }
   },
   {
    "line": {
-    "tr": "Kızıl Kuşak Filosu ise kimseye bağlı olmayan, ücretli pilotların birliği.",
-    "en": "The Crimson Belt Fleet is a band of independent pilots who fly for hire.",
-    "de": "Die Flotte des Purpurgürtels ist ein Verband unabhängiger Piloten, die für Sold fliegen.",
-    "fr": "La Flotte de la Ceinture Pourpre est une troupe de pilotes indépendants qui volent contre rémunération.",
-    "es": "La Flota del Cinturón Carmesí es una agrupación de pilotos independientes que vuelan por encargo."
+    "tr": "Kıyı boyunca uzanan ikmal hatları Vantor Sendikası'nın elinde. Vantor, her sevkiyatın fiyatını kendi koyuyor.",
+    "en": "The supply lines along the coast belong to the Vantor Syndicate. Vantor sets the price of every shipment itself.",
+    "de": "Die Nachschublinien entlang der Küste gehören dem Vantor-Syndikat. Vantor legt den Preis jeder Lieferung selbst fest.",
+    "fr": "Les lignes de ravitaillement le long de la côte appartiennent au Syndicat Vantor. Vantor fixe elle-même le prix de chaque cargaison.",
+    "es": "Las líneas de suministro de la costa pertenecen al Sindicato Vantor. Vantor fija por sí misma el precio de cada cargamento."
    }
   },
   {
    "line": {
-    "tr": "Filo'nun ikmali kesildi; hangarlar günden güne boşalıyor.",
-    "en": "The Fleet's supplies have been cut off; the hangars are emptying day by day.",
-    "de": "Der Nachschub der Flotte ist abgeschnitten; die Hangars leeren sich von Tag zu Tag.",
-    "fr": "Le ravitaillement de la Flotte est coupé ; les hangars se vident de jour en jour.",
-    "es": "El suministro de la Flota está cortado; los hangares se vacían día a día."
+    "tr": "Filo'nun ikmali kesildi. Tek çare, sendikanın konvoylarını ve köprülerini bölge bölge koparmak.",
+    "en": "The Fleet's supplies have been cut off. The only answer is to break the Syndicate's convoys and bridges, region by region.",
+    "de": "Der Nachschub der Flotte ist abgeschnitten. Die einzige Antwort: die Konvois und Brücken des Syndikats Region für Region zu zerschlagen.",
+    "fr": "Le ravitaillement de la Flotte est coupé. La seule réponse : briser les convois et les ponts du Syndicat, région après région.",
+    "es": "El suministro de la Flota está cortado. La única respuesta es destruir los convoyes y puentes del Sindicato, región por región."
    }
   },
   {
    "line": {
-    "tr": "Tek çare, sendikanın hatlarını bölge bölge koparmak.",
-    "en": "The only answer is to cut the Syndicate's lines, region by region.",
-    "de": "Die einzige Antwort: die Linien des Syndikats Region für Region zu durchtrennen.",
-    "fr": "La seule réponse : couper les lignes du Syndicat, région après région.",
-    "es": "La única respuesta es cortar las líneas del Sindicato, región por región."
+    "tr": "Telsiz: \"Köprü düştü, konvoy dağıldı. Çekil, pilot!\"",
+    "en": "Radio: \"Bridge is down, the convoy is scattered. Pull out, pilot!\"",
+    "de": "Funk: „Brücke ist gefallen, der Konvoi zerstreut. Zieh ab, Pilot!“",
+    "fr": "Radio : « Le pont est tombé, le convoi est dispersé. Dégage, pilote ! »",
+    "es": "Radio: «El puente cayó y el convoy se dispersó. ¡Retírate, piloto!»"
    }
   },
   {

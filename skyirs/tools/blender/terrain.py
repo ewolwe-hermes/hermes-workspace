@@ -21,6 +21,31 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 OUT = os.path.join(ROOT, 'blender_out', 'maps')
 ALT_TAN = math.tan(math.radians(36))
 
+# ortak renk derecelendirme (style/palette.json ile ayni; harmony.py ayni formulu sprite'lara uygular)
+GRADE = dict(exposure=1.12, shadow_tint=[0.93, 0.98, 1.09], light_tint=[1.05, 1.0, 0.92], split_lo=0.12, split_hi=0.62,
+             contrast=0.30, saturation=1.10, gamma=1.16, lift=0.012)
+_PJ = os.path.join(ROOT, 'blender_out', 'style', 'palette.json')
+if os.path.exists(_PJ):
+    try:
+        GRADE.update(json.load(open(_PJ)).get('grade', {}))
+    except Exception:
+        pass
+
+
+def grade(col, g=None):
+    """Hafif LUT: golge mavi / isik sicak (split-tone) + pozlama (yumusak omuz) + S-egrisi + doygunluk."""
+    g = g or GRADE
+    col = np.clip(col, 0, 4) * g['exposure']
+    col = np.where(col > 0.82, 0.82 + 0.18 * np.tanh((col - 0.82) / 0.18), col)
+    lum = (col * np.array([0.3, 0.59, 0.11], f32)).sum(-1, keepdims=True)
+    t = sstep(g['split_lo'], g['split_hi'], lum)
+    col = col * (np.array(g['shadow_tint'], f32) * (1 - t) + np.array(g['light_tint'], f32) * t)
+    col = np.clip(col, 0, 1)
+    col = col * col * (3 - 2 * col) * g['contrast'] + col * (1 - g['contrast'])
+    lum = (col * np.array([0.3, 0.59, 0.11], f32)).sum(-1, keepdims=True)
+    col = np.clip(lum + (col - lum) * g['saturation'], 0, 1)
+    return np.clip(col + g['lift'], 0, 1) ** (1.0 / g['gamma'])
+
 
 # ----------------------------------------------------------------- gurultu
 def _h(ix, iy, seed):
@@ -48,6 +73,18 @@ def fbm(x, y, seed, octv=5, gain=0.5):
         n += a; a *= gain
         x, y = (x * 0.8 - y * 0.6) * 2.0 + 31.7, (x * 0.6 + y * 0.8) * 2.0 - 17.3
     return s / n
+
+
+def ridged2(x, y, seed, octv=5, gain=0.5, pw=1.0):
+    """Keskin sirtli (V-kret) gurultu: pw=1 => ridged()'in yuvarlak karesi yerine keskin hatlar."""
+    a = 1.0; s_ = 0; n = 0.0
+    x, y = x * 0.8776 - y * 0.4794 + 3.3, x * 0.4794 + y * 0.8776 - 5.1
+    for o in range(octv):
+        r = 1.0 - np.abs(2.0 * vnoise(x, y, seed + o * 23) - 1.0)
+        s_ = s_ + a * (r ** pw)
+        n += a; a *= gain
+        x, y = (x * 0.8 - y * 0.6) * 2.0 + 11.3, (x * 0.6 + y * 0.8) * 2.0 + 7.1
+    return s_ / n
 
 
 def ridged(x, y, seed, octv=5, gain=0.5):
@@ -111,19 +148,20 @@ def grain(X, Y, s=900):
     return (vnoise(X / 2.3, Y / 2.3, s) - 0.5) * 0.5 + (vnoise(X / 5.1, Y / 5.1, s + 1) - 0.5) * 0.5
 
 
-def crowns(X, Y, cell, seed, dens, rmin=0.36, rmax=0.66):
-    """Agac tepeleri: her hucrede jitterli kubbe; dens (0..1) yaricapi olcekler => yumusak kumeler."""
+def crowns(X, Y, cell, seed, dens, rmin=0.36, rmax=0.66, wob=0.0):
+    """Agac tepeleri: her hucrede jitterli kubbe; dens (0..1) yaricapi olcekler. wob>0: duzensiz (dalgali) kenar."""
     xs = X / cell; ys = Y / cell
     xi = np.floor(xs); yi = np.floor(ys)
     shp = np.broadcast(X, Y).shape
     dome = np.zeros(shp, f32); cid = np.zeros(shp, f32); ox = np.zeros(shp, f32); oy = np.zeros(shp, f32)
     scale = 0.05 + dens
+    wv = (vnoise(xs * 3.3, ys * 3.3, seed + 31) - 0.5) * 2.0 * wob if wob else 0.0
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
             cx = xi + dx; cy = yi + dy
-            px = cx + 0.15 + 0.7 * _h(cx, cy, seed); py = cy + 0.15 + 0.7 * _h(cx, cy, seed + 7)
+            px = cx + 0.12 + 0.76 * _h(cx, cy, seed); py = cy + 0.12 + 0.76 * _h(cx, cy, seed + 7)
             r = (rmin + (rmax - rmin) * _h(cx, cy, seed + 13)) * scale
-            d = np.hypot(xs - px, ys - py) / r
+            d = np.hypot(xs - px, ys - py) / r * (1.0 + wv)
             dm = np.sqrt(np.clip(1 - d * d, 0, 1)) * (0.85 + 0.3 * _h(cx, cy, seed + 19))
             b = dm > dome
             dome = np.where(b, dm, dome); cid = np.where(b, _h(cx, cy, seed + 23), cid)
@@ -131,23 +169,33 @@ def crowns(X, Y, cell, seed, dens, rmin=0.36, rmax=0.66):
     return dome, cid, ox, oy
 
 
+def _canopy(X, Y, cell, sd, dens):
+    """Iki katmanli kanopi (buyuk + kucuk agaclar); (dome, cid, ox, oy)."""
+    dome, cid, ox, oy = crowns(X, Y, cell, sd, dens, 0.34, 0.62, 0.28)
+    dome2, cid2, ox2, oy2 = crowns(X + 37.0, Y + 19.0, cell * 0.58, sd + 50, dens * 0.85, 0.30, 0.55, 0.35)
+    sm = dome2 * 0.72 > dome
+    return (np.where(sm, dome2 * 0.72, dome), np.where(sm, cid2, cid), np.where(sm, ox2, ox), np.where(sm, oy2, oy))
+
+
 def forest(X, Y, sd, dens, hue, stops, under, cell=10.0, hgt=12.0):
-    """Yumusak orman kanopisi: (renk, yukseklik, ortu)."""
-    dome, cid, ox, oy = crowns(X, Y, cell, sd, dens)
-    dome2, cid2, ox2, oy2 = crowns(X + 37.0, Y + 19.0, cell * 0.55, sd + 50, dens * 0.8, 0.30, 0.55)
-    # kucuk agaclar buyuklerin arasini doldurur
-    sm = dome2 * 0.7 > dome
-    dome = np.where(sm, dome2 * 0.7, dome); cid = np.where(sm, cid2, cid); ox = np.where(sm, ox2, ox); oy = np.where(sm, oy2, oy)
-    lit = -(ox * 0.5 + oy * 0.866)
-    shade = 0.70 + 0.34 * dome + 0.10 * lit * dome
-    hueN = np.clip(hue + (cid - 0.5) * 0.30, 0, 1)
-    tc = ramp(hueN, stops) * shade[..., None]
-    uc = under * (0.75 + 0.5 * vnoise(X / 3.0, Y / 3.0, sd + 5))[..., None]
-    cov = sstep(0.0, 0.45, dome)
-    # tepe golgesi: kume ici hafif karartma (yumusak), kumenin kendisi dusuk kabartma
+    """Orman kanopisi: kucuk, duzensiz, golgeli tepeler (renk, yukseklik, ortu). Eski 'top' kubbeleri yerine."""
+    cell = cell * 0.55
+    dome, cid, ox, oy = _canopy(X, Y, cell, sd, dens)
+    lit = -(ox * 0.5 + oy * 0.866)                      # tepenin gunese bakan yuzu (ust-sol)
+    shade = 0.52 + 0.46 * dome + 0.30 * lit * dome
+    leaf = vnoise(X / 1.25, Y / 1.25, sd + 3) - 0.5      # yaprak dokusu
+    leaf2 = vnoise(X / 2.6, Y / 2.6, sd + 4) - 0.5
+    hueN = np.clip(hue + (cid - 0.5) * 0.45, 0, 1)
+    tc = ramp(hueN, stops) * (shade * (1 + 0.30 * leaf + 0.22 * leaf2))[..., None]
+    uc = under * (0.62 + 0.4 * vnoise(X / 3.0, Y / 3.0, sd + 5))[..., None]
+    cov = sstep(0.04, 0.34, dome)
+    # tepe golgesi (gunes ust-solda => golge sag-alta dusen): kaydirilmis kanopi
+    sd_, _, _, _ = _canopy(X - 2.3, Y - 3.8, cell, sd, dens)
+    sh = sstep(0.12, 0.5, sd_) * (1 - sstep(0.30, 0.8, dome))
     clump = vnoise(X / 17.0, Y / 17.0, sd + 9)
-    tc = tc * (0.88 + 0.24 * clump)[..., None]
+    tc = tc * (0.84 + 0.30 * clump)[..., None]
     col = lerp(uc, tc, cov)
+    col = col * (1 - 0.52 * sh)[..., None] * np.array([0.92, 0.98, 1.08], f32)[None, None, :] ** sh[..., None]
     return col.astype(f32), (cov * hgt * (0.55 + 0.25 * clump) + dome * hgt * 0.35 * (0.7 + 0.6 * cid)).astype(f32), cov
 
 
@@ -207,9 +255,11 @@ def build1(X, Y):
     # orchard noktalari (tip 5)
     orch = (ptype == 5) & (vnoise(u / 9.0, v / 9.0, sd + 21) > 0.6)
     fc = np.where(orch[..., None], C(86, 100, 40), fc)
-    hedge = sstep(2.4, 0.8, edge)
+    hedge = sstep(2.4, 0.8, edge) * (pid2 < 0.78)
+    ftrack = sstep(2.6, 0.9, edge) * (pid2 >= 0.78)   # bazi parsel sinirlari toprak ciftlik yolu
     fc = lerp(fc, C(52, 58, 28), hedge * 0.85)
     fc = lerp(fc, C(190, 150, 80), sstep(7, 3, edge) * 0.2)
+    fc = lerp(fc, C(176, 146, 100) * (1 + 0.08 * grain(X, Y)[..., None]), ftrack * 0.9)
     # orman: yumusak kanopi kumeleri (koyu yesil + turuncu/pas)
     bx, by, br = M1_BOSS
     rr = np.hypot(X - bx, (Y - by))
@@ -275,6 +325,13 @@ def build1(X, Y):
     streak = vnoise(X / 22.0, Y / 70.0, sd + 41)
     wc = ramp(tt, [(0, (0.08, 0.28, 0.36)), (0.6, (0.15, 0.42, 0.46)), (1, (0.42, 0.6, 0.5))])
     wc = wc * (0.92 + 0.16 * streak)[..., None]
+    # akinti: nehir boyunca uzanan ince akis cizgileri + kenarlarda kopuk + ic kivrimlarda kum adaciklari
+    fl1 = vnoise(X / 5.0 + 6 * np.sin(Y / 45.0), Y / 30.0, sd + 80)
+    flow_l = sstep(0.62, 0.8, fl1) * sstep(0.25, 0.7, tt) * 0.35
+    wc = lerp(wc, C(190, 224, 216), flow_l)
+    wc = lerp(wc, wc * 0.80, sstep(0.55, 0.75, vnoise(X / 9.0 + 4 * np.sin(Y / 31.0), Y / 55.0, sd + 81)) * 0.35)
+    wc = lerp(wc, C(214, 206, 170), sstep(0.62, 0.74, fbm(X / 14.0, Y / 40.0, sd + 82, 3)) * sstep(0.55, 0.9, tt) * 0.7)
+    wc = lerp(wc, C(210, 232, 224), sstep(0.82, 1.0, tt) * 0.35)
     land = lerp(land, wc, sstep(rw + 0.5, rw - 1.5, dr))
     # kiyi
     sand = ramp(np.clip(d / 70.0, 0, 1), [(0, (0.60, 0.52, 0.38)), (0.12, (0.87, 0.79, 0.6)), (0.55, (0.86, 0.78, 0.58)), (1, (0.55, 0.55, 0.3))])
@@ -338,11 +395,11 @@ def build2(X, Y):
     f = ph - np.floor(ph)
     prof = np.where(f < 0.72, (f / 0.72) ** 1.4, ((1 - f) / 0.28) ** 1.1)
     amp = 5 + 15 * sstep(0.42, 0.58, fbm(X / 520, Y / 520, sd + 3, 3))
-    dune = prof * amp + 1.2 * np.sin(ph * 11 + 8 * fbm(X / 40, Y / 40, sd + 4, 2))
+    dune = prof * amp + 0.25 * np.sin(ph * 9 + 5 * fbm(X / 60, Y / 60, sd + 4, 2))
     # mesa/kaya
     mm = fbm(X / 280 + 0.3 * np.sin(Y / 330), Y / 280, sd + 5, 5)
     mesa = sstep(0.585, 0.615, mm)
-    rockH = 6 * fbm(X / 30, Y / 30, sd + 6, 3)
+    rockH = 6 * fbm(X / 45, Y / 45, sd + 6, 2)
     # petrol sahasi duzluk + boss playa
     ox, oy, ow, oh = OIL2
     Xn = X + 90 * (fbm(X / 150, Y / 150, sd + 40, 3) - 0.5); Yn = Y + 90 * (fbm(X / 150, Y / 150, sd + 41, 3) - 0.5)
@@ -369,8 +426,8 @@ def build2(X, Y):
     Hh = np.where(mesa > 0.5, lerp_s(Hh, terr, 0.55), Hh)
     # boulder
     bo = fbm(X / 11.0, Y / 11.0, sd + 8, 2)
-    boulder = sstep(0.66, 0.72, bo) * (1 - flat) * (1 - mesa)
-    Hh = Hh + boulder * 4
+    boulder = sstep(0.70, 0.76, bo) * (1 - flat) * (1 - mesa) * 0.6
+    Hh = Hh + boulder * 3
     # --- renk
     t = np.clip(prof, 0, 1)
     sandc = ramp(t, [(0, (0.60, 0.26, 0.15)), (0.4, (0.78, 0.40, 0.20)), (0.8, (0.92, 0.60, 0.34)), (1, (0.96, 0.70, 0.44))])
@@ -378,19 +435,19 @@ def build2(X, Y):
     sandc = lerp(sandc, C(130, 52, 34), sstep(0.5, 0.7, patch) * 0.45)
     sandc = lerp(sandc, C(222, 160, 104), sstep(0.46, 0.3, patch) * 0.4)
     rip = np.sin((X * 0.2 + Y * 0.97) / 2.6 + 6 * fbm(X / 30, Y / 30, sd + 10, 2))
-    sandc = sandc * (1 + 0.035 * rip[..., None]) * (1 + 0.14 * grain(X, Y)[..., None])
+    sandc = sandc * (1 + 0.015 * rip[..., None]) * (1 + 0.04 * grain(X, Y)[..., None]) * (1 + 0.05 * (fbm(X / 70, Y / 70, sd + 50, 2) - 0.5))[..., None]
     # kaya
     st = np.sin(Hh * 0.5 + mm * 90 + 3 * fbm(X / 80, Y / 80, sd + 11, 2))
     rockc = ramp(0.5 + 0.5 * st, [(0, (0.42, 0.20, 0.14)), (0.5, (0.64, 0.33, 0.20)), (1, (0.78, 0.50, 0.30))])
-    rockc = rockc * (1 + 0.2 * grain(X, Y, 910)[..., None]) * (0.8 + 0.4 * fbm(X / 22, Y / 22, sd + 31, 3))[..., None]
+    rockc = rockc * (1 + 0.06 * grain(X, Y, 910)[..., None]) * (0.88 + 0.24 * fbm(X / 40, Y / 40, sd + 31, 2))[..., None]
     rf1, rf2 = worley(X / 60.0, Y / 60.0, sd + 32)
-    rockc = lerp(rockc, C(60, 30, 22), sstep(0.06, 0.01, rf2 - rf1) * 0.6)
+    rockc = lerp(rockc, C(70, 36, 26), sstep(0.05, 0.01, rf2 - rf1) * 0.25)
     top = sstep(40, 46, Hh)
     rockc = lerp(rockc, C(184, 126, 82), top * 0.45)
     A = lerp(sandc, rockc, mesa * (1 - flat))
-    A = lerp(A, C(70, 36, 28), boulder * 0.85)
+    A = lerp(A, C(92, 48, 34), boulder * 0.6)
     # petrol sahasi zemini
-    oilc = C(150, 104, 74) * (1 + 0.16 * grain(X, Y, 920)[..., None]) * (0.85 + 0.3 * fbm(X / 50, Y / 50, sd + 12, 3))[..., None]
+    oilc = C(150, 104, 74) * (1 + 0.07 * grain(X, Y, 920)[..., None]) * (0.85 + 0.3 * fbm(X / 50, Y / 50, sd + 12, 3))[..., None]
     A = lerp(A, oilc, oil)
     # piste: kum yollari
     for (px, py) in PADS2:
@@ -427,6 +484,21 @@ def build2(X, Y):
         A = lerp(A, C(42, 40, 40), m)
         A = lerp(A, C(190, 150, 110) * (1 + 0.1 * grain(X, Y, 947)[..., None]), sstep(3.4, 2.0, np.abs(dd - 7.0)) * 0.7 * (1 - m))
         Hh = Hh + m * 2.0
+        # boru destekleri (duzenli kucuk golgeli direkler) + buyuk vana kutusu
+        dd2, tp = seg(X, Y, x0, y0, x1, y1)
+        Lp = math.hypot(x1 - x0, y1 - y0)
+        post = (np.abs(((tp * Lp) % 22.0) - 11.0) < 1.5) & (dd2 < 4.4)
+        A = np.where(post[..., None], C(150, 140, 130), A)
+        A = lerp(A, A * 0.55, sstep(3.2, 1.4, np.abs(dd2 - 2.6 - 0.0)) * 0.0)
+    # pad ayrintilari: kilit cizgileri, kucuk tank halkalari, cukur
+    for (px, py) in PADS2:
+        gx_ = np.abs(((X - px) % 12.0) - 6.0); gy_ = np.abs(((Y - py) % 12.0) - 6.0)
+        inpad = sstep(30, 28, np.maximum(np.abs(X - px), np.abs(Y - py)))
+        A = lerp(A, A * 0.86, ((gx_ > 5.4) | (gy_ > 5.4)).astype(f32) * inpad * 0.5)
+        for (ox_, oy_) in ((-16, -14), (-16, 4), (-2, -14)):
+            rr_ = np.hypot(X - px - ox_, Y - py - oy_)
+            A = lerp(A, C(206, 200, 190) * (1.1 - 0.4 * rr_ / 7.0)[..., None], sstep(7.2, 6.4, rr_) * 0.9)
+            A = lerp(A, C(60, 56, 52), sstep(0.8, 0.2, np.abs(rr_ - 7.4)) * 0.6)
     # petrol sahasi dokusu: lekeler, tekerlek izleri
     for (a_, b_, c_, d_) in ((150, 40, 410, 0.3), (300, 55, 530, 1.9), (520, 35, 370, 4.1), (700, 50, 460, 2.6), (860, 30, 300, 5.0)):
         tx = a_ + b_ * np.sin(Y / (c_ / 3.0) + d_)
@@ -436,7 +508,7 @@ def build2(X, Y):
     stain = sstep(0.62, 0.72, fbm(X / 45, Y / 45, sd + 33, 3)) * oil
     A = lerp(A, C(62, 44, 34), stain * 0.65)
     gr6 = fbm(X / 5.0, Y / 5.0, sd + 34, 2)
-    A = A * (1 + 0.5 * (gr6 - 0.5) * oil)[..., None]
+    A = A * (1 + 0.18 * (gr6 - 0.5) * oil)[..., None]
     # iz yollari
     trk = sstep(2.8, 1.0, np.abs(np.sin((Y + 40 * np.sin(X / 130)) / 90.0) * 4 + 0 * X) * 0 + np.abs((X - 480) - 280 * np.sin(Y / 620.0)))
     A = lerp(A, A * 0.78, trk * 0.35 * (1 - mesa))
@@ -444,7 +516,7 @@ def build2(X, Y):
     cf1, cf2 = worley(X / 34.0, Y / 34.0, sd + 14)
     crack = sstep(0.07, 0.015, cf2 - cf1)
     pc = lerp(C(226, 206, 170), C(240, 232, 214), fbm(X / 25, Y / 25, sd + 15, 3))
-    pc = pc * (1 + 0.1 * grain(X, Y, 950)[..., None])
+    pc = pc * (1 + 0.04 * grain(X, Y, 950)[..., None])
     pc = lerp(pc, C(120, 90, 66), crack * 0.8)
     pc = lerp(pc, C(244, 240, 228), sstep(0.62, 0.8, fbm(X / 120, Y / 120, sd + 16, 3)) * 0.4)
     A = lerp(A, pc, sstep(1.0, 0.86, br))
@@ -603,15 +675,20 @@ def build4(X, Y):
     xg = m4_axis(Y); hw = m4_hw(Y)
     dx = np.abs(X - xg) + 60 * (fbm(X / 150, Y / 150, sd + 1, 3) - 0.5)
     mm = sstep(hw - 50, hw + 80, dx)
-    R = ridged(X / 320.0, Y / 320.0, sd + 2, 4, 0.4)
-    mount = 16 + (R ** 1.25) * 190 * (0.6 + 0.8 * fbm(X / 500, Y / 500, sd + 3, 2))
-    mount = mount + 26 * ridged(X / 70.0, Y / 70.0, sd + 50, 4) * (0.5 + R) + 4 * fbm(X / 12, Y / 12, sd + 51, 2)
+    # keskin kaya hatlari: warp'li V-sirtlar + aranti (erozyon) yarmalari; 'kabarcik' lob yok
+    Xw = X + 60 * (fbm(X / 230, Y / 230, sd + 52, 3) - 0.5); Yw = Y + 60 * (fbm(X / 230, Y / 230, sd + 53, 3) - 0.5)
+    R = ridged2(Xw / 300.0, Yw / 300.0, sd + 2, 5, 0.45, 1.6)
+    mount = 16 + (R ** 1.5) * 240 * (0.6 + 0.8 * fbm(X / 500, Y / 500, sd + 3, 2))
+    gul = 1 - np.abs(2 * vnoise((Xw * 0.8 + Yw * 0.6) / 34.0, (Yw * 0.8 - Xw * 0.6) / 90.0, sd + 54) - 1)
+    gul2 = 1 - np.abs(2 * vnoise((Xw * 0.6 - Yw * 0.8) / 22.0, (Yw * 0.6 + Xw * 0.8) / 60.0, sd + 55) - 1)
+    mount = mount - 7 * (gul ** 7) * (0.3 + R) - 0 * gul2
+    mount = mount + 5 * ridged2(Xw / 90.0, Yw / 90.0, sd + 50, 2, 0.45, 2.0) * (0.4 + R) + 1.2 * fbm(X / 14, Y / 14, sd + 51, 2)
     # buzul yuzeyi
     fl = fbm(X / 26.0, Y / 120.0, sd + 4, 4)
     gl = 11 * fl + 8 * fbm(X / 160, Y / 160, sd + 5, 3)
     # buzul dalgalari (ogive), basinc sirtlari ve seraklar (buz bloklari)
     ogv = np.sin(Y / 21.0 + 5 * fbm(X / 200, Y / 200, sd + 30, 3) + X / 260.0)
-    gl = gl + 3.2 * ogv * sstep(0.35, 0.65, fbm(X / 400, Y / 400, sd + 31, 3))
+    gl = gl + 1.6 * ogv * sstep(0.35, 0.65, fbm(X / 400, Y / 400, sd + 31, 3))
     gl = gl + 15 * (ridged(X / 140.0, Y / 70.0, sd + 32, 4) ** 1.6) * sstep(0.45, 0.7, fbm(X / 330, Y / 330, sd + 33, 3))
     serac = sstep(0.5, 0.75, fbm(X / 160, Y / 160, sd + 35, 3)) * (ridged(X / 26.0, Y / 26.0, sd + 36, 3) ** 2.0)
     gl = gl + serac * 11
@@ -619,17 +696,20 @@ def build4(X, Y):
     wx = X + 22 * (fbm(X / 200, Y / 200, sd + 6, 3) - 0.5)
     wy = Y + 22 * (fbm(X / 200, Y / 200, sd + 7, 3) - 0.5)
     cr = np.maximum(1 - np.abs(2 * vnoise((wx * 0.8 + wy * 0.6) / 55.0, (wy * 0.8 - wx * 0.6) / 14.0, sd + 8) - 1) * 14.0 * 0 - 0, 0)
-    X4 = X + 40 * (fbm(X / 120, Y / 120, sd + 64, 3) - 0.5); Y4 = Y + 40 * (fbm(X / 120, Y / 120, sd + 65, 3) - 0.5)
+    # catlaklar: bolgesel degisen aci + guclu warp => duzenli izgara yok
+    ar = 1.1 * (fbm(X / 260, Y / 260, sd + 66, 3) - 0.5)
+    X4 = X + 40 * (fbm(X / 110, Y / 110, sd + 64, 3) - 0.5); Y4 = Y + 40 * (fbm(X / 110, Y / 110, sd + 65, 3) - 0.5)
+    X4, Y4 = X4 * np.cos(ar) - Y4 * np.sin(ar), X4 * np.sin(ar) + Y4 * np.cos(ar)
     cr1 = 1 - np.abs(2 * vnoise((wx * 0.93 + wy * 0.36) / 120.0, (wy * 0.93 - wx * 0.36) / 24.0, sd + 8) - 1)
     cr2 = 1 - np.abs(2 * vnoise((wx * 0.8 - wy * 0.6) / 150.0, (wy * 0.8 + wx * 0.6) / 30.0, sd + 9) - 1)
-    cm = sstep(0.42, 0.58, fbm(X / 300, Y / 300, sd + 10, 3)) * (1 - mm)
-    crev = np.maximum(slits(X4, Y4, 0.42, 80.0, 16.0, sd + 60, 2.6, 0.68), 0.9 * slits(X4, Y4, -0.35, 110.0, 22.0, sd + 63, 2.2, 0.72)) * cm
-    crev_soft = np.maximum(slits(X4, Y4, 0.42, 80.0, 16.0, sd + 60, 6.0, 0.68), 0.8 * slits(X4, Y4, -0.35, 110.0, 22.0, sd + 63, 5.0, 0.72)) * cm
+    cm = np.clip(sstep(0.40, 0.56, fbm(X / 300, Y / 300, sd + 10, 3)) + 0.7 * sstep(hw - 150, hw - 50, dx) * sstep(0.30, 0.55, fbm(X / 80, Y / 80, sd + 67, 3)), 0, 1) * (1 - mm)
+    crev = np.maximum(slits(X4, Y4, 0.42, 70.0, 15.0, sd + 60, 2.2, 0.74), 0.9 * slits(X4, Y4, -0.55, 120.0, 25.0, sd + 63, 1.9, 0.80)) * cm * (0.6 + 0.6 * vnoise(X / 33.0, Y / 33.0, sd + 68))
+    crev_soft = np.maximum(slits(X4, Y4, 0.42, 70.0, 15.0, sd + 60, 5.0, 0.62), 0.8 * slits(X4, Y4, -0.55, 120.0, 25.0, sd + 63, 4.5, 0.74)) * cm
     # buz golu (boss)
     lx, ly, lrx, lry = M4_LAKE
     lr = np.hypot((X - lx) / lrx, (Y - ly) / lry) + 0.1 * (fbm(X / 70, Y / 70, sd + 11, 3) - 0.5)
     lm = sstep(1.05, 0.9, lr)
-    Hh = mount * mm + gl * (1 - mm) - crev * 6 - crev_soft * 2.0
+    Hh = mount * mm + gl * (1 - mm) - crev * 3 - crev_soft * 1.0
     Hh = Hh * (1 - lm) + 2 * lm
     gy, gx = np.gradient(Hh)
     slope = np.hypot(gx, gy)
@@ -643,7 +723,7 @@ def build4(X, Y):
     dirt = sstep(0.66, 0.8, vnoise(X / 14.0, Y / 220.0, sd + 37)) * sstep(0.35, 0.6, fbm(X / 260, Y / 600, sd + 38, 3))
     gcol = lerp(gcol, C(120, 118, 116), dirt * 0.45)
     melt = sstep(0.04, 0.0, np.abs(fbm(X / 90, Y / 90, sd + 39, 3) - 0.5)) * sstep(0.5, 0.7, fbm(X / 400, Y / 400, sd + 40, 2))
-    gcol = lerp(gcol, C(60, 140, 186), melt * 0.8)
+    gcol = lerp(gcol, C(120, 176, 208), melt * 0.12)
     sas = np.sin((X * 0.35 + Y * 0.94) / 3.1 + 5 * fbm(X / 40, Y / 40, sd + 41, 2))
     gcol = gcol * (1 + 0.035 * sas)[..., None]
     gcol = lerp(gcol, gcol * 0.86, sstep(0.45, 0.7, fbm(X / 70, Y / 70, sd + 42, 3)) * 0.8)
@@ -651,16 +731,16 @@ def build4(X, Y):
     mor = sstep(0.7, 0.76, vnoise(X / 9.0, Y / 150.0, sd + 14)) * sstep(hw - 20, hw + 10, dx) * 0.7
     gcol = lerp(gcol, C(98, 94, 92), mor * (1 - mm))
     # kaya
-    strat = 0.5 + 0.5 * np.sin(Hh * 0.35 + 5 * fbm(X / 90, Y / 90, sd + 15, 2))
-    rc = ramp(0.5 + (strat - 0.5) * 0.35, [(0, (0.26, 0.25, 0.26)), (0.5, (0.40, 0.38, 0.37)), (1, (0.52, 0.49, 0.46))])
-    rc = rc * (1 + 0.35 * grain(X, Y, 980)[..., None] + 0.2 * (fbm(X / 14, Y / 14, sd + 16, 3) - 0.5)[..., None])
-    snowcap = sstep(1.4, 0.5, slope) * sstep(30, 70, Hh) + sstep(95, 130, Hh) * 0.4
-    snowcap = np.clip(snowcap * (0.7 + 0.6 * fbm(X / 30, Y / 30, sd + 17, 3)), 0, 1)
+    strat = fbm(X / 70, Y / 70, sd + 15, 3)
+    rc = ramp(np.clip(0.5 + (strat - 0.5) * 1.4 + 0.35 * np.clip(slope * 0.25, 0, 1), 0, 1), [(0, (0.26, 0.25, 0.27)), (0.5, (0.42, 0.40, 0.40)), (1, (0.60, 0.56, 0.52))])
+    rc = rc * (1 + 0.12 * grain(X, Y, 980)[..., None] + 0.30 * (fbm(X / 18, Y / 18, sd + 16, 3) - 0.5)[..., None])
+    snowcap = sstep(1.35, 0.8, slope) * sstep(35, 70, Hh) + sstep(130, 170, Hh) * 0.35
+    snowcap = np.clip((snowcap * (0.75 + 0.5 * fbm(X / 30, Y / 30, sd + 17, 3)) - 0.15) * 2.0, 0, 1)
     mc = lerp(rc, C(236, 242, 248) * (0.9 + 0.1 * grain(X, Y, 990)[..., None]), snowcap)
     A = lerp(gcol, mc, mm)
     # catlak rengi
     cc = ramp(np.clip(cr1, 0, 1), [(0.85, (0.20, 0.45, 0.62)), (1, (0.02, 0.10, 0.22))])
-    A = lerp(A, C(14, 52, 86), crev * 0.95)
+    A = lerp(A, C(26, 80, 120), crev * 0.7)
     A = lerp(A, C(206, 226, 240), sstep(0.6, 0.95, crev_soft) * (1 - crev) * 0.35 * sstep(0.05, 0.4, cm))
     A = lerp(A, C(120, 172, 206), crev_soft * (1 - crev) * 0.5)
     # buz golu
@@ -702,7 +782,7 @@ def build5(X, Y):
     # SC bagimsiz: np.gradient birim = ornek; ana akista SC global
     gq = gq / SC
     dist = np.abs(q - 0.5) / gq
-    hwid = 9 + 13 * fbm(X / 120, Y / 120, sd + 6, 3) + 18 * sstep(0.55, 0.75, fbm(X / 300, Y / 300, sd + 7, 2))
+    hwid = 20 + 20 * fbm(X / 120, Y / 120, sd + 6, 3) + 30 * sstep(0.50, 0.72, fbm(X / 300, Y / 300, sd + 7, 2))
     lavaz = 1 - dist / hwid
     # kaldera
     cx, cy, crx, cry = M5_CAL
@@ -711,7 +791,7 @@ def build5(X, Y):
     inside = sstep(0.82, 0.7, cr)
     outer = sstep(1.25, 1.0, cr)
     lavaz = np.where(inside > 0.5, 1.0, lavaz * (1 - outer * 0.0))
-    lava = sstep(0.0, 0.18, lavaz)
+    lava = sstep(0.0, 0.14, lavaz)
     Hh = base + ringH * (1 - inside)
     Hh = Hh * (1 - inside) + 0 * inside
     Hh = Hh - 8 * lava * (1 - inside) + 3 * sstep(0.2, 0.0, lavaz) * sstep(-0.5, 0.0, lavaz)
@@ -734,12 +814,13 @@ def build5(X, Y):
     temp = np.clip(lt * (0.75 + 0.55 * flow), 0, 1)
     glowr = lambda t: ramp(np.clip(t, 0, 1), [(0, (0.04, 0.015, 0.012)), (0.30, (0.30, 0.05, 0.02)), (0.55, (0.58, 0.12, 0.03)),
                                                (0.80, (0.78, 0.24, 0.05)), (1, (0.86, 0.36, 0.08))])
-    lf1, lf2 = worley(X / 21.0 + 0.4 * fbm(X / 40, Y / 40, sd + 17, 2), Y / 21.0, sd + 18)
-    seam = sstep(0.20, 0.02, lf2 - lf1)
+    lf1, lf2 = worley(X / 30.0 + 0.5 * fbm(X / 60, Y / 60, sd + 17, 2), Y / 26.0 + 0.3 * fbm(X / 70, Y / 70, sd + 21, 2), sd + 18)
+    seam = sstep(0.30, 0.04, lf2 - lf1)
+    plate = sstep(0.0, 0.7, lf1)   # plaka merkezi daha koyu/kalin, kenarlar catlak
     openl = sstep(0.62, 0.86, temp + 0.2 * (flow - 0.5))
-    crustc = lerp(C(20, 13, 12), C(54, 30, 24), crustp) * (1 + 0.5 * grain(X, Y, 1005)[..., None])
-    crustc = crustc + glowr(temp) * (0.10 * temp)[..., None]
-    gl_amt = np.clip(seam * sstep(0.12, 0.5, temp) * 0.9 + openl * 0.85, 0, 1)
+    crustc = lerp(C(18, 12, 11), C(58, 34, 28), crustp) * (1 + 0.22 * grain(X, Y, 1005)[..., None]) * (0.75 + 0.5 * plate)[..., None]
+    crustc = crustc + glowr(temp) * (0.16 * temp * (1 - plate * 0.6))[..., None]
+    gl_amt = np.clip(seam * sstep(0.10, 0.45, temp) * 1.0 + openl * 0.9, 0, 1)
     lcore = lerp(crustc, glowr(temp * 0.95 + 0.05) * (0.8 + 0.3 * flow)[..., None], gl_amt)
     A = lerp(A, lcore * 0.9, lava * (1 - inside))
     # kuruyan kenarlarda kor-kirmizi parlama (cok hafif)
@@ -755,9 +836,9 @@ def build5(X, Y):
     cl = lerp(cl, glowr(0.72 + 0.28 * flow) * (0.85 + 0.2 * flow)[..., None], lk)
     A = lerp(A, cl, inside)
     # emissive: kendi isigi (golgeleme yok), tepe ~0.6 => neon degil
-    E = (lava * (1 - inside) * gl_amt * (0.20 + 0.45 * temp))[..., None] * np.array([1.0, 0.40, 0.09], f32)
+    E = (lava * (1 - inside) * gl_amt * (0.24 + 0.46 * temp))[..., None] * np.array([1.0, 0.38, 0.08], f32)
     E = E + (edgeg * 0.05 * (0.5 + flow))[..., None] * np.array([1.0, 0.3, 0.05], f32)
-    near = np.exp(-np.maximum(dist - hwid, 0) / 22.0) * (1 - lava) * 0.05
+    near = np.exp(-np.maximum(dist - hwid, 0) / 30.0) * (1 - lava) * 0.07
     E = E + near[..., None] * np.array([1.0, 0.36, 0.05], f32)
     E = E + (inside * (cseam * (1 - lk) * 0.25 + lk * 0.45))[..., None] * np.array([1.0, 0.40, 0.09], f32)
     return Hh.astype(f32), A.astype(f32), E
@@ -1110,7 +1191,7 @@ NAMES = {1: 'Sonbahar Tarlalari', 2: 'Kizil Col', 3: 'Mavi Bogaz', 4: 'Buzul Gec
 SC = 1
 SUN_AMB = {1: 0.36, 2: 0.32, 3: 0.34, 4: 0.40, 5: 0.30, 6: 0.32}
 SUN_GAIN = {1: 0.78, 2: 0.78, 3: 0.74, 4: 0.58, 5: 0.74, 6: 0.74}   # dogrudan gunes; kar beyaza tasmasin
-BUMP = {1: 0.22, 2: 0.35, 3: 0.0, 4: 0.40, 5: 0.9, 6: 0.12}          # ince doku (mikro kabartma) sadece golgelemede
+BUMP = {1: 0.20, 2: 0.07, 3: 0.0, 4: 0.12, 5: 0.55, 6: 0.10}          # ince doku (mikro kabartma) sadece golgelemede
 AOS = {1: 0.5, 2: 0.45, 3: 0.4, 4: 0.5, 5: 0.5, 6: 0.55}             # ortam tikanikligi
 
 
@@ -1162,12 +1243,10 @@ def render_chunk(n, j0, rows):
     if E is not None:
         col = col + E[r0:r0 + rows, c0:c0 + wn]
     col = np.clip(col, 0, 1)
-    # hafif S-egrisi + doygunluk + ince film greni (hava fotografi hissi)
-    col = col * col * (3 - 2 * col) * 0.35 + col * 0.65
-    lum = (col * np.array([0.3, 0.59, 0.11], f32)).sum(-1, keepdims=True)
-    col = np.clip(lum + (col - lum) * 1.12, 0, 1)
-    fg = (vnoise(Xi[:, c0:c0 + wn] / 0.9, Yi[r0:r0 + rows] / 0.9, 7100) - 0.5) * 0.035
-    col = np.clip(col + fg[..., None], 0, 1) ** (1 / 1.16)
+    # ortak derecelendirme (pozlama +0.3EV, split-tone, S-egrisi) + cok ince film greni
+    col = grade(col)
+    fg = (vnoise(Xi[:, c0:c0 + wn] / 0.9, Yi[r0:r0 + rows] / 0.9, 7100) - 0.5) * 0.022
+    col = np.clip(col + fg[..., None], 0, 1)
     return (col * 255 + 0.5).astype(np.uint8)
 
 
