@@ -1,6 +1,6 @@
 ---
 proje: Skyirs
-guncelleme: 2026-12-17
+guncelleme: 2026-12-18
 durum: aktif
 ---
 # Skyirs Ana Plan
@@ -19,12 +19,12 @@ Bağlantılar: [[01 Uçak Tasarımı]] · [[02 Dünya ve Haritalar]] · [[03 Sen
 
 ## Fazlar
 - [ ] **F0 Takılma** — son test: yumuşak filtre + ANGLE sürücüsü (bkz [[05 Takılma Notları]]). Ali'nin geri bildirimi bekleniyor.
-- [ ] **F1 Oyuncu uçakları (14)** — gerçek ölçülere göre Blender modeli → sprite. İlk 4: Spitfire, Bf 109, P-51, Zero. Kabul: referans çizimle yan yana karşılaştırma (vision) + Ali onayı. → [[01 Uçak Tasarımı]]
-- [ ] **F2 Düşman uçakları** — hafif avcı, bombardıman, gunship, 3 patron. Ajan.
-- [ ] **F3 Yer nesneleri** — tank, uçaksavar, ev, köprü, varil, tanker, kamyon, depo + yıkık hâlleri. Ajan.
-- [ ] **F4 Haritalar** — 6 uzun bölge, Blender zemin, vurulabilir nesne yerleşimi, level verisi. Game UI Database örnekleri. Ajan. → [[02 Dünya ve Haritalar]]
-- [ ] **F5 Senaryo ve sinematik** — Vantor Sendikası, görev özetleri (5 dil), yeni intro. → [[03 Senaryo]]
-- [ ] **F6 Ses** — en çok kullanılan güvenli ses skill'i; efekt+müzik kalitesi. → [[04 Ses]]
+- [~] **F1 Oyuncu uçakları (14)** — ilk 4 bitti (v4), kalan 10 sırada; — gerçek ölçülere göre Blender modeli → sprite. İlk 4: Spitfire, Bf 109, P-51, Zero. Kabul: referans çizimle yan yana karşılaştırma (vision) + Ali onayı. → [[01 Uçak Tasarımı]]
+- [x] **F2 Düşman uçakları** (9 adet: 6 uçak + 3 patron) — hafif avcı, bombardıman, gunship, 3 patron. Ajan.
+- [x] **F3 Yer nesneleri** (25 nesne + araçlar + gemiler; tanker gemi/patron gemi render sürüyor) — tank, uçaksavar, ev, köprü, varil, tanker, kamyon, depo + yıkık hâlleri. Ajan.
+- [~] **F4 Haritalar** — 6 şerit v3 hazır, orman/koyuluk iyileştirilecek; — 6 uzun bölge, Blender zemin, vurulabilir nesne yerleşimi, level verisi. Game UI Database örnekleri. Ajan. → [[02 Dünya ve Haritalar]]
+- [~] **F5 Senaryo ve sinematik** — metinler ve 6 kare hazır, oyuna bağlanmadı; — Vantor Sendikası, görev özetleri (5 dil), yeni intro. → [[03 Senaryo]]
+- [ ] **F6 Ses** — skill kararı bekliyor (elevenlabs-sound-design ücretli); — en çok kullanılan güvenli ses skill'i; efekt+müzik kalitesi. → [[04 Ses]]
 - [ ] **F7 Oyuna entegrasyon** — sprite hattı (Blender→Godot), yıkılabilir nesneler, uzun bölümler, 5 dil, testler, Windows doğrulaması.
 - [ ] **F8 Xbox hazırlığı** — paketleme, gamepad, mağaza listesi.
 
